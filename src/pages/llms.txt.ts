@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { asset, CONTACT_EMAIL, GOOGLE_BUSINESS_URL, KOREAN_LIVE, SOCIAL_LINKS } from '@/consts';
 import { getCollection } from 'astro:content';
 import { EPS_PAGE, IELTS_PAGE, PTE_PAGE } from '@/data/exam-pages';
+import { INSTITUTE_PAGES } from '@/data/institutes';
 
 /**
  * llms.txt (llmstxt.org): a plain summary of the site for language-model
@@ -27,6 +28,10 @@ export const GET: APIRoute = async ({ site }) => {
           `- [Learn Korean](${link('/learn-korean/')}): a free beginner Korean course from Hangul to the EPS-TOPIK question types.`,
         ]
       : []),
+    // For consultancies: what the software does and what it costs, both in the page's own words.
+    ...Object.values(INSTITUTE_PAGES).map(
+      page => `- [${page.label} institute software](${link(page.href)}): ${page.description} ${page.faqs.find(faq => faq.question === 'How much does it cost?')?.answer ?? ''}`,
+    ),
     `- [How scoring works](${link('/how-scoring-works/')}): the criteria Prepyo marks answers against, and what an estimated score cannot tell you.`,
     `- [IELTS band calculator](${link('/tools/ielts-band-calculator/')}): works out the IELTS overall band from four section bands with the official rounding rule.`,
     `- [PTE to IELTS converter](${link('/tools/pte-to-ielts-converter/')}): PTE Academic to IELTS Academic conversion, overall and per skill, from Pearson's July 2025 concordance.`,

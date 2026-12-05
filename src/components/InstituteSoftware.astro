@@ -1,0 +1,468 @@
+---
+import { Icon } from 'astro-icon/components';
+import Laptop from '@/components/Laptop.astro';
+import FAQSection from '@/components/FAQSection.astro';
+import { asset, CONTACT_EMAIL } from '@/consts';
+import { cn } from '@/lib/utils';
+import { INSTITUTES, INSTITUTE_PAGES, TRUSTED_COUNT, WHY_PREPYO, type InstituteTrack } from '@/data/institutes';
+
+/**
+ * The institute software page for one track (IELTS & PTE, or Japanese): a demo request, the consultancies
+ * already on it, and what the software does.
+ */
+interface Props {
+  exam: InstituteTrack;
+}
+
+const { exam } = Astro.props;
+const page = INSTITUTE_PAGES[exam];
+
+// One mock test through your institute, start to finish.
+const STEPS = [
+  { title: 'You assign it', text: 'Pick a full mock and send it to a batch or one student.' },
+  { title: 'They sit it', text: page.sit },
+  { title: 'You check it', text: 'See every score first, and change one if you need to.' },
+  { title: 'They see it', text: 'Students get their score and where they lost marks.' },
+];
+const EXTRAS = ['Batches', 'Fee tracking', 'Target scores', 'Your logo and colours'];
+
+// Credit pricing (IELTS & PTE): the tiers for the calculator, which starts at CALC_START students.
+const { credit } = page.pricing;
+const tiers = page.pricing.plans.filter(p => p.from).map(p => ({ ...p, rs: Number(p.price.replace(/,/g, '')) }));
+const maxRs = Math.max(1, ...tiers.map(t => t.rs));
+const CALC_START = 30;
+const startTier = tiers.filter(t => CALC_START >= t.from!).at(-1);
+
+const field =
+  'h-11 w-full rounded-xl border border-input bg-background px-3 text-sm font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40';
+---
+
+<div class="inst-ground">
+  {/* The home page's mountain sky, behind the hero only. */}
+  <div class="inst-sky" aria-hidden="true"><canvas data-hero-sky></canvas></div>
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-4 pb-16 lg:pb-24 space-y-8">
+
+  <section class="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center pt-4 md:pt-10 lg:pt-16">
+    <div class="space-y-5">
+      <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-tight text-foreground">
+        <span class="text-primary">{page.label} Institute Software</span><br />
+        for Complete Coaching Management
+      </h1>
+      <p class="text-base text-muted-foreground leading-relaxed max-w-lg">{page.intro}</p>
+      <a href={`mailto:${CONTACT_EMAIL}`} class="inline-flex items-center gap-3 text-sm text-foreground">
+        <span class="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center ring-4 ring-primary/15">
+          <Icon name="lucide:mail" class="w-5 h-5" />
+        </span>
+        <span>Prefer email? <span class="font-semibold text-primary">{CONTACT_EMAIL}</span></span>
+      </a>
+    </div>
+
+    {/* shortcut: opens the visitor's mail app (no lead endpoint yet); add a backend endpoint if requests grow. */}
+    <form id="demo" class="scroll-mt-28 rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl space-y-4" data-demo-form data-exam={page.label}>
+      <h2 class="font-display text-xl font-bold text-center text-foreground">Book a Free Demo</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <input name="name" required autocomplete="name" placeholder="Full Name" aria-label="Full name" class={field} />
+        <input name="institute" required autocomplete="organization" placeholder="Institute Name" aria-label="Institute name" class={field} />
+      </div>
+      <input name="email" type="email" required autocomplete="email" placeholder="Email" aria-label="Email" class={field} />
+      <div class="flex gap-3">
+        <select name="code" aria-label="Country code" class={cn(field, 'w-28 shrink-0')}>
+          <option value="+977">🇳🇵 +977</option>
+          <option value="+91">🇮🇳 +91</option>
+        </select>
+        <input name="phone" type="tel" required autocomplete="tel-national" placeholder="Phone Number" aria-label="Phone number" class={cn(field, 'min-w-0 flex-1')} />
+      </div>
+      <textarea name="message" rows="3" placeholder="Message" aria-label="Message" class={cn(field, 'h-auto py-2.5')}></textarea>
+      <button type="submit" class="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm tracking-wide hover:bg-primary/90 transition-colors">
+        SUBMIT
+      </button>
+      <p class="text-xs text-muted-foreground text-center hidden" data-demo-sent>
+        Your email app opened with the request. Send it and we will reply within a day.
+      </p>
+    </form>
+  </section>
+
+  {/* The real institute dashboard (local capture, demo students), rising over the mountains like the home page's laptop. */}
+  <div class="pt-10 sm:pt-16 lg:pt-24">
+    <figure>
+      <Laptop
+        shot="institute-students"
+        alt="The Students page of the Prepyo institute dashboard on a laptop: students, IELTS and PTE credits, the Japanese and Korean subscription, fees this month, and each student's exam, access, batch, latest mock and booking readiness"
+        sizes="(min-width: 1100px) 830px, 85vw"
+      />
+      <figcaption class="mt-8 text-center text-xs font-semibold text-foreground/70">
+        Your institute dashboard: every student, batch and fee in one place. (Demo students.)
+      </figcaption>
+    </figure>
+  </div>
+  </div>
+</div>
+
+<section class="w-full bg-primary/5 border-y border-primary/10 px-4 py-12 sm:py-14 text-center space-y-8">
+    <h2 class="font-display text-2xl sm:text-3xl font-bold text-foreground">
+      Trusted by <span class="text-primary">{TRUSTED_COUNT} Consultancies</span>
+    </h2>
+    <ul class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-x-6 sm:gap-x-14 lg:gap-x-20 gap-y-8">
+      {
+        INSTITUTES.map(({ name, logo }) => (
+          <li class="flex justify-center">
+            <span class="h-20 flex items-center justify-center rounded-2xl bg-white px-4 py-3 shadow-sm">
+              <img src={asset(logo)} alt={name} loading="lazy" class="max-h-14 max-w-[8.5rem] w-auto object-contain" />
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+</section>
+
+<div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-20 lg:pt-28 pb-24 space-y-20 lg:space-y-28">
+
+  <section class="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+    <div class="relative order-last lg:order-first w-full max-w-xs sm:max-w-sm lg:max-w-none mx-auto">
+      <div class="absolute inset-4 -z-10 rounded-[45%_55%_50%_50%] bg-primary/10 blur-sm" aria-hidden="true"></div>
+      <img
+        src={asset('/images/problem-illustration.jpg')}
+        alt="Trainers overwhelmed by paper marking, a crashed server and a dropped video call"
+        width="1200"
+        height="896"
+        loading="lazy"
+        class="w-full h-auto rounded-3xl mix-blend-multiply dark:mix-blend-normal"
+      />
+    </div>
+    <div class="space-y-4">
+      <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-foreground">
+        <span class="text-primary">Why You Need</span> a Dedicated {page.label} Institute Software
+      </h2>
+      <p class="text-muted-foreground leading-relaxed">{page.why.intro}</p>
+      <ul class="space-y-3 text-base text-foreground">
+        {page.why.points.map(point => (
+          <li class="flex gap-3">
+            <Icon name="lucide:circle-check" class="w-5 h-5 text-primary shrink-0 mt-0.5" />
+            <span>{point}</span>
+          </li>
+        ))}
+        <li class="flex gap-3">
+          <Icon name="lucide:circle-check" class="w-5 h-5 text-primary shrink-0 mt-0.5" />
+          <span>
+            All four sections:{' '}
+            {page.why.skills.map((skill, i) => (
+              <><span class="font-semibold text-primary">{skill}</span>{i < page.why.skills.length - 2 ? ', ' : i === page.why.skills.length - 2 ? ' and ' : ''}</>
+            ))}
+          </span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-16 items-center">
+    <div>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+        One mock test, <span class="text-primary">start to finish</span>
+      </h2>
+      <ol class="mt-8 relative border-l-2 border-dashed border-primary/30 ml-5 space-y-7">
+        {
+          STEPS.map(({ title, text }, i) => (
+            <li class="relative pl-9">
+              <span class="absolute -left-[1.3rem] top-0 w-10 h-10 rounded-full bg-primary text-primary-foreground font-display font-bold flex items-center justify-center ring-4 ring-background">
+                {i + 1}
+              </span>
+              <h3 class="font-display font-bold text-lg text-foreground leading-10">{title}</h3>
+              <p class="text-muted-foreground">{text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-8 flex flex-wrap items-center gap-2">
+        <span class="text-sm font-semibold text-foreground mr-1">Also in the box:</span>
+        {EXTRAS.map(extra => <span class="rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">{extra}</span>)}
+      </div>
+    </div>
+
+    <figure class="relative">
+      <div class="absolute -inset-3 sm:-inset-5 rounded-[2rem] bg-gradient-to-br from-primary/20 to-rose-400/20 -rotate-2" aria-hidden="true"></div>
+      <img
+        src={asset(`/images/${page.shot}-960.webp`)}
+        srcset={`${asset(`/images/${page.shot}-960.webp`)} 960w, ${asset(`/images/${page.shot}.webp`)} 1913w`}
+        sizes="(min-width: 1024px) 640px, 90vw"
+        alt={`The Prepyo student dashboard for ${page.label}`}
+        width="960"
+        height="457"
+        loading="lazy"
+        class="relative w-full h-auto rounded-2xl border border-border shadow-2xl"
+      />
+      <figcaption class="relative mt-4 text-center text-xs font-semibold text-muted-foreground">
+        What your students see. A real screen, not a mock-up.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="pricing" class="scroll-mt-28 space-y-8">
+    <div class="text-center space-y-3">
+      <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+        Simple <span class="text-primary">pricing</span>
+      </h2>
+      <p class="text-muted-foreground">{page.pricing.intro}</p>
+    </div>
+    {credit ? (
+      <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-16 items-center">
+        <div class="space-y-8">
+          {/* A ticket: what one credit buys. */}
+          <div class="relative mx-auto lg:mx-0 flex max-w-md -rotate-2 rounded-2xl bg-primary text-primary-foreground shadow-xl">
+            <div class="flex-1 p-6 sm:p-7">
+              <p class="font-display text-5xl font-bold tracking-tight">1 credit</p>
+              <p class="mt-2 text-lg font-semibold">= 1 student for 30 days</p>
+            </div>
+            <div class="relative flex w-14 sm:w-16 shrink-0 items-center justify-center border-l-2 border-dashed border-primary-foreground/40">
+              <span class="absolute -top-3 -left-3 h-6 w-6 rounded-full bg-background" aria-hidden="true"></span>
+              <span class="absolute -bottom-3 -left-3 h-6 w-6 rounded-full bg-background" aria-hidden="true"></span>
+              <span class="rotate-180 text-[11px] font-bold uppercase tracking-[0.25em] [writing-mode:vertical-rl]">Admit one</span>
+            </div>
+          </div>
+          <ol class="mx-auto lg:mx-0 w-fit space-y-3 font-semibold text-foreground">
+            {credit.facts.map((fact, i) => (
+              <li class="flex items-center gap-3">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary">{i + 1}</span>
+                {fact}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="overflow-hidden rounded-3xl border border-border bg-card shadow-sm" data-credit-calc>
+          <div class="p-6 sm:p-8">
+            <div class="flex items-end justify-between gap-4">
+              <label for="calc-students" class="font-display text-lg font-bold text-foreground">Students</label>
+              <output for="calc-students" class="font-display text-4xl font-bold text-primary" data-calc-count>{CALC_START}</output>
+            </div>
+            <input id="calc-students" type="range" min="5" max="150" value={CALC_START} class="mt-5 w-full accent-primary" data-calc-range />
+            <ol class="mt-6 grid h-40 grid-cols-3 items-end gap-3" aria-label="Price of a credit by pack size">
+              {tiers.map(tier => (
+                <li class="tier flex h-full flex-col justify-end text-center" data-tier data-from={tier.from} data-price={tier.rs} data-active={tier === startTier ? '' : undefined}>
+                  <span class="tier-bar rounded-t-xl pt-2 font-display text-sm sm:text-base font-bold" style={`height:${Math.round((tier.rs / maxRs) * 75)}%`}>
+                    Rs {tier.price}
+                  </span>
+                  <span class="mt-2 text-[11px] sm:text-xs font-semibold text-muted-foreground">{tier.name}</span>
+                </li>
+              ))}
+            </ol>
+            <p class="mt-6 rounded-2xl bg-primary/5 px-4 py-4 text-center text-foreground">
+              <strong class="font-display text-3xl text-primary" data-calc-total>Rs {((startTier?.rs ?? 0) * CALC_START).toLocaleString('en-IN')}</strong>
+              <span class="mt-1 block text-xs text-muted-foreground" data-calc-sum>{CALC_START} credits × Rs {startTier?.price}</span>
+            </p>
+          </div>
+          <div class="border-t border-border bg-muted/40 px-6 py-6 sm:px-8">
+            <p class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Included</p>
+            <ul class="mt-4 grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-6 gap-y-3">
+              {page.pricing.includes.map(item => (
+                <li class="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <Icon name="lucide:circle-check" class="h-4 w-4 shrink-0 text-primary" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    ) : (
+    <div
+      class={cn(
+        'mx-auto grid rounded-3xl border border-border bg-card shadow-sm overflow-hidden',
+        page.pricing.plans.length === 3 ? 'max-w-4xl sm:grid-cols-3' : 'max-w-3xl sm:grid-cols-2',
+      )}
+    >
+      {
+        page.pricing.plans.map((plan, i) => (
+          <div class={cn('relative px-6 py-8 sm:py-10 text-center', i > 0 && 'border-t sm:border-t-0 sm:border-l border-dashed border-border', plan.best && 'bg-primary/5')}>
+            {plan.best && (
+              <span class="absolute top-3 right-3 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+                {plan.best}
+              </span>
+            )}
+            <p class="text-sm font-bold text-muted-foreground">{plan.name}</p>
+            <p class="mt-3 font-display text-5xl font-bold tracking-tight text-foreground">
+              <span class="mr-1 align-top text-lg font-semibold text-muted-foreground">Rs</span>{plan.price}
+            </p>
+            <p class="mt-1 text-sm text-muted-foreground">{plan.unit}</p>
+            {plan.extra && <p class="mt-3 text-xs font-semibold text-primary">{plan.extra}</p>}
+          </div>
+        ))
+      }
+      <div class={cn('border-t border-border bg-muted/40 px-6 py-6 sm:px-10', page.pricing.plans.length === 3 ? 'sm:col-span-3' : 'sm:col-span-2')}>
+        <p class="text-center text-xs font-bold uppercase tracking-wider text-muted-foreground">Every plan includes</p>
+        <ul class="mt-4 grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-3">
+          {
+            page.pricing.includes.map(item => (
+              <li class="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Icon name="lucide:circle-check" class="w-4 h-4 shrink-0 text-primary" />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    )}
+    <p class="mx-auto max-w-2xl text-center text-sm text-muted-foreground">
+      {page.pricing.note}
+      <a href="#demo" class="font-semibold text-primary hover:underline">Book a free demo</a> first, if you like.
+    </p>
+  </section>
+
+  <FAQSection faqs={page.faqs} title={`${page.label} Institute Software FAQs`} />
+
+  {/* A postcard from the team: message on the left, the address side on the right. */}
+  <section class="space-y-8">
+    <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-center text-foreground">
+      {WHY_PREPYO.heading} <span class="block sm:inline text-lg sm:text-2xl font-semibold text-primary"><span class="hidden sm:inline">· </span>नेपालमा बनेको</span>
+    </h2>
+
+    <div class="postcard relative mx-auto max-w-4xl rounded-md bg-[#fffdf7] dark:bg-card shadow-xl ring-1 ring-black/5 lg:-rotate-1">
+      <div class="postcard-stripe" aria-hidden="true"></div>
+      <div class="grid md:grid-cols-[1.35fr_1fr] gap-8 md:gap-0 p-6 sm:p-10">
+        <div class="md:pr-10 space-y-3 text-[15px] sm:text-base leading-relaxed text-foreground/85">
+          {WHY_PREPYO.note.map((line, i) => <p class={i === 0 ? 'font-display font-bold text-lg text-foreground' : ''}>{line}</p>)}
+          <p class="pt-2 font-display italic text-lg text-primary">— {WHY_PREPYO.signoff}</p>
+          <p class="pt-3 text-sm text-muted-foreground border-t border-dashed border-foreground/15">{WHY_PREPYO.ps}</p>
+        </div>
+
+        <div class="relative md:pl-10 md:border-l-2 md:border-dashed md:border-foreground/15 border-t-2 border-dashed border-foreground/15 md:border-t-0 pt-8 md:pt-0">
+          <div class="flex justify-end">
+            <div class="stamp relative rotate-3">
+              <div class="flex flex-col items-center bg-gradient-to-b from-sky-100 to-emerald-50 px-3 pt-2 pb-1.5">
+                <img src={asset('/images/danfe.svg')} alt="" width="360" height="510" loading="lazy" class="h-20 w-auto" />
+                <span class="mt-1 text-[9px] font-bold tracking-[0.2em] text-foreground/70">NEPAL · डाँफे</span>
+              </div>
+            </div>
+          </div>
+
+          <svg class="postmark absolute right-20 top-6 w-28 h-28 text-primary/60" viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="pm-ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
+            <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <text font-size="11" font-weight="700" letter-spacing="2" fill="currentColor"><textPath href="#pm-ring">MADE IN NEPAL · PREPYO ·</textPath></text>
+            <text x="60" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">NEPAL</text>
+            <text x="60" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">2026</text>
+          </svg>
+
+          <div class="mt-10 md:mt-14 space-y-1">
+            <p class="text-xs font-bold uppercase tracking-wider text-muted-foreground">To</p>
+            {WHY_PREPYO.to.map(line => <p class="border-b border-foreground/15 pb-1.5 font-display font-semibold text-foreground">{line}</p>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  /* Postcard: the airmail stripe along the top, and a perforated stamp. */
+  .postcard-stripe {
+    height: 6px;
+    border-radius: 0.375rem 0.375rem 0 0;
+    background: repeating-linear-gradient(-45deg, #dc143c 0 14px, #fffdf7 14px 22px, #003893 22px 36px, #fffdf7 36px 44px);
+  }
+
+  .stamp {
+    padding: 7px;
+    /* Perforated edge: dots of the card's colour punched through the white border; the picture covers the middle. */
+    background: radial-gradient(circle, #fffdf7 2.6px, #fff 3px) -5px -5px / 10px 10px;
+    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.18));
+  }
+
+  .postmark {
+    transform: rotate(-12deg);
+    mix-blend-mode: multiply;
+  }
+
+  :global(.dark) .postmark {
+    mix-blend-mode: normal;
+  }
+
+  /* Same sky as Hero.astro, which keeps its styles scoped. */
+  .inst-ground {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .inst-sky {
+    position: absolute;
+    inset: -12rem 0 -4rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #bcd6ee 0%, #edf4fa 50%, #fbe2cf 64%, #a9c8e6 78%, #6f9bcb 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+  }
+
+  :global(.dark) .inst-sky {
+    background: linear-gradient(180deg, #050818 0%, #0f1738 50%, #3b2f66 66%, #1a2152 80%, #0b1030 100%);
+  }
+
+  .inst-sky canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+
+  .inst-sky canvas[data-ready='true'] {
+    opacity: 1;
+  }
+
+  /* Credit calculator: the tier the chosen number falls in is filled. */
+  .tier-bar {
+    background: hsl(var(--primary) / 0.12);
+    color: hsl(var(--primary));
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .tier[data-active] .tier-bar {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+</style>
+
+<script>
+  import { CONTACT_EMAIL } from '@/consts';
+  import { initHeroSky } from '@/scripts/hero-sky';
+
+  const sky = document.querySelector<HTMLCanvasElement>('[data-hero-sky]');
+  if (sky) initHeroSky(sky);
+
+  // Credit calculator: price a credit by the tier the pack size falls in.
+  const calc = document.querySelector<HTMLElement>('[data-credit-calc]');
+  if (calc) {
+    const range = calc.querySelector<HTMLInputElement>('[data-calc-range]')!;
+    const tiers = [...calc.querySelectorAll<HTMLElement>('[data-tier]')];
+    const rs = (n: number) => `Rs ${n.toLocaleString('en-IN')}`;
+    const update = () => {
+      const n = Number(range.value);
+      const tier = tiers.filter(t => n >= Number(t.dataset.from)).at(-1)!;
+      const price = Number(tier.dataset.price);
+      tiers.forEach(t => t.toggleAttribute('data-active', t === tier));
+      calc.querySelector('[data-calc-count]')!.textContent = String(n);
+      calc.querySelector('[data-calc-sum]')!.textContent = `${n} credits × ${rs(price)}`;
+      calc.querySelector('[data-calc-total]')!.textContent = rs(n * price);
+    };
+    range.addEventListener('input', update);
+    update(); // a reload can restore the slider to another value
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-demo-form]')!;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const f = new FormData(form);
+    const body = [
+      `Name: ${f.get('name')}`,
+      `Institute: ${f.get('institute')}`,
+      `Email: ${f.get('email')}`,
+      `Phone: ${f.get('code')} ${f.get('phone')}`,
+      '',
+      String(f.get('message') ?? ''),
+    ].join('\n');
+    const subject = `${form.dataset.exam} institute software demo — ${f.get('institute')}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    form.querySelector('[data-demo-sent]')!.classList.remove('hidden');
+  });
+</script>

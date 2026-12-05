@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import Button from '@/components/Button.astro';
 import { appUrl, asset, BASE_PATH, homeSection, KOREAN_LIVE, type ExamType } from '@/consts';
+import { INSTITUTE_PAGES } from '@/data/institutes';
 
 /**
  * Public navigation for the Prepyo landing page.
@@ -61,6 +62,11 @@ const NEPAL_EXAMS: { exam?: ExamType; label: string; target: string; targetClass
   { exam: 'JAPANESE', label: 'JLPT (Japanese)', target: 'N5', targetClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-400', href: asset('/jlpt-preparation/') },
 ];
 const EXAM_OPTIONS = india ? INDIA_EXAMS : NEPAL_EXAMS;
+
+// The consultancy offer is for the Nepal exams only.
+const INSTITUTE_LINKS = india
+  ? []
+  : Object.values(INSTITUTE_PAGES).map(p => ({ href: asset(p.href), label: `${p.label} Institute Software`, text: p.navText, icon: p.navIcon }));
 
 // PTE is the default, so it is rendered pre-selected and the script only has to
 // correct it for visitors who previously chose IELTS.
@@ -136,6 +142,41 @@ const DEFAULT_EXAM: ExamType = 'PTE';
             }
           </div>
         </div>
+
+        {
+          INSTITUTE_LINKS.length > 0 && (
+            <div class="relative" data-products-menu>
+              <button
+                type="button"
+                aria-expanded="false"
+                aria-haspopup="true"
+                class="flex items-center gap-1.5 hover:text-foreground transition-colors py-1 text-xs xl:text-sm"
+                data-products-trigger
+              >
+                <span>Institute Software</span>
+                <Icon name="lucide:chevron-down" class="w-3.5 h-3.5 transition-transform" data-products-chevron />
+              </button>
+              <div
+                class="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[22rem] rounded-2xl bg-card border border-border p-2 shadow-xl z-50 hidden"
+                data-products-panel
+              >
+                <span class="block px-3 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">For consultancies</span>
+                {INSTITUTE_LINKS.map(({ href, label, text, icon }) => (
+                  <a href={href} class="group flex items-center gap-3 p-3 rounded-xl transition-colors hover:bg-primary/5">
+                    <span class="w-10 h-10 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                      <Icon name={icon} class="w-5 h-5" />
+                    </span>
+                    <span class="flex-1 min-w-0">
+                      <span class="block text-sm font-bold text-foreground">{label}</span>
+                      <span class="block text-xs font-normal text-muted-foreground mt-0.5">{text}</span>
+                    </span>
+                    <Icon name="lucide:arrow-right" class="w-4 h-4 text-muted-foreground opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-primary" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )
+        }
 
         {
           NAV_LINKS.map(({ id, label }) => (
@@ -226,6 +267,24 @@ const DEFAULT_EXAM: ExamType = 'PTE';
             <span class={`text-[10px] px-1.5 py-0.5 rounded font-mono ${targetClass}`}>{target}</span>
           </a>
         ))
+      }
+
+      {
+        INSTITUTE_LINKS.length > 0 && (
+          <div class="pt-2 mt-1 border-t border-border space-y-1">
+            <span class="block px-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Institute Software
+            </span>
+            {INSTITUTE_LINKS.map(({ href, label }) => (
+              <a
+                href={href}
+                class="block p-2.5 rounded-xl text-xs font-bold text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        )
       }
 
       <div class="pt-2 mt-1 border-t border-border space-y-1">
@@ -347,8 +406,13 @@ const DEFAULT_EXAM: ExamType = 'PTE';
 
   // --- Scroll state ---------------------------------------------------------
   const root = document.documentElement;
+  // Two thresholds, further apart than the bar's height change (about 14px): with
+  // one, the bar shrinking makes scroll anchoring move the page back above it, and
+  // the bar flickers between its two states.
   const syncScrolled = () => {
-    root.dataset.scrolled = String(window.scrollY > 8);
+    const y = window.scrollY;
+    if (y > 24) root.dataset.scrolled = 'true';
+    else if (y < 4) root.dataset.scrolled = 'false';
   };
 
   root.classList.add('bar-settling');
@@ -356,26 +420,38 @@ const DEFAULT_EXAM: ExamType = 'PTE';
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('bar-settling')));
   window.addEventListener('scroll', syncScrolled, { passive: true });
 
-  // --- Exams dropdown -------------------------------------------------------
-  const productsMenu = nav.querySelector<HTMLElement>('[data-products-menu]')!;
-  const productsTrigger = productsMenu.querySelector<HTMLButtonElement>('[data-products-trigger]')!;
-  const productsPanel = productsMenu.querySelector<HTMLElement>('[data-products-panel]')!;
-  const productsChevron = productsMenu.querySelector<HTMLElement>('[data-products-chevron]')!;
+  // --- Dropdowns (Exams, Institute Software) ---------------------------------
+  const menus = [...nav.querySelectorAll<HTMLElement>('[data-products-menu]')].map(menu => ({
+    menu,
+    trigger: menu.querySelector<HTMLButtonElement>('[data-products-trigger]')!,
+    panel: menu.querySelector<HTMLElement>('[data-products-panel]')!,
+    chevron: menu.querySelector<HTMLElement>('[data-products-chevron]')!,
+  }));
 
-  function setProductsOpen(open: boolean) {
-    productsPanel.classList.toggle('hidden', !open);
-    productsTrigger.setAttribute('aria-expanded', String(open));
-    productsChevron.classList.toggle('rotate-180', open);
-    productsChevron.classList.toggle('text-primary', open);
+  function setMenuOpen(m: (typeof menus)[number], open: boolean) {
+    m.panel.classList.toggle('hidden', !open);
+    m.trigger.setAttribute('aria-expanded', String(open));
+    m.chevron.classList.toggle('rotate-180', open);
+    m.chevron.classList.toggle('text-primary', open);
   }
 
-  productsTrigger.addEventListener('click', () => {
-    setProductsOpen(productsPanel.classList.contains('hidden'));
-  });
+  function setProductsOpen(open: boolean) {
+    menus.forEach(m => setMenuOpen(m, open));
+  }
+
+  // One dropdown open at a time.
+  menus.forEach(m =>
+    m.trigger.addEventListener('click', () => {
+      const open = m.panel.classList.contains('hidden');
+      menus.forEach(other => setMenuOpen(other, other === m && open));
+    }),
+  );
 
   // Close on outside click or Escape, the same way the dropdown behaved in the app.
   document.addEventListener('mousedown', event => {
-    if (!productsMenu.contains(event.target as Node)) setProductsOpen(false);
+    menus.forEach(m => {
+      if (!m.menu.contains(event.target as Node)) setMenuOpen(m, false);
+    });
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') setProductsOpen(false);

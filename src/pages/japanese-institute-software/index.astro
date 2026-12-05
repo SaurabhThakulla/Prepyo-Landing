@@ -1,0 +1,23 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import InstituteSoftware from '@/components/InstituteSoftware.astro';
+import { INSTITUTE_PAGES } from '@/data/institutes';
+import { institutePageGraph } from '@/lib/schema';
+import { BASE_PATH } from '@/consts';
+
+const page = INSTITUTE_PAGES.JAPANESE;
+const origin = Astro.site ?? new URL(Astro.url.origin);
+const site = new URL(BASE_PATH, origin);
+const url = new URL(Astro.url.pathname, origin);
+---
+
+<Layout
+  title={page.title}
+  description={page.description}
+  schema={institutePageGraph(site, url, page)}
+  ogImage="/images/og-institutes.jpg"
+  ogImageAlt={`Prepyo ${page.label} institute software: the Students dashboard`}
+  fullWidth
+>
+  <InstituteSoftware exam="JAPANESE" />
+</Layout>

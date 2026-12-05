@@ -12,6 +12,7 @@
 import type { Faq } from '@/data/faq';
 import type { ExamPage } from '@/data/exam-pages';
 import type { Role } from '@/data/careers';
+import type { INSTITUTE_PAGES } from '@/data/institutes';
 import { EXACT_PLANS } from '@/data/pricing';
 import { STEPS } from '@/data/steps';
 import {
@@ -289,6 +290,65 @@ export function examPageGraph(site: URL, url: URL, page: ExamPage): JsonLdNode[]
       { name: 'Home', item: site.href },
       { name: page.name, item: url.href },
     ]),
+  ];
+}
+
+type InstitutePage = (typeof INSTITUTE_PAGES)[keyof typeof INSTITUTE_PAGES];
+
+/**
+ * An institute software page: the software for consultancies, one Offer per price
+ * the page shows (a credit tier, or a subscription length), and its FAQ.
+ */
+export function institutePageGraph(site: URL, url: URL, page: InstitutePage): JsonLdNode[] {
+  const appId = `${url.href}#software`;
+  return [
+    organization(site),
+    website(site),
+    webPage(site, url, {
+      name: page.title,
+      description: page.description,
+      dateModified: page.updated,
+      about: { '@id': appId },
+      hasBreadcrumbs: false,
+    }),
+    {
+      '@type': 'SoftwareApplication',
+      '@id': appId,
+      name: `Prepyo ${page.label} Institute Software`,
+      url: url.href,
+      description: page.description,
+      applicationCategory: 'BusinessApplication',
+      applicationSubCategory: 'Coaching institute management',
+      operatingSystem: 'Web browser',
+      inLanguage: 'en',
+      publisher: { '@id': organizationId(site) },
+      audience: { '@type': 'BusinessAudience', audienceType: 'Education consultancies and language institutes' },
+      areaServed: { '@type': 'Country', name: 'Nepal' },
+      featureList: page.pricing.includes,
+      offers: page.pricing.plans.map((plan, i, plans) => {
+        const next = plans[i + 1]?.from;
+        return {
+          '@type': 'Offer',
+          name: plan.name,
+          price: String(plan.offer.npr),
+          priceCurrency: 'NPR',
+          url: `${url.href}#pricing`,
+          availability: 'https://schema.org/InStock',
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            price: String(plan.offer.npr),
+            priceCurrency: 'NPR',
+            referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: plan.offer.per },
+            ...(plan.offer.months ? { billingDuration: `P${plan.offer.months}M` } : {}),
+          },
+          // A credit tier's price holds for packs of `from` up to the next tier's.
+          ...(plan.from
+            ? { eligibleQuantity: { '@type': 'QuantitativeValue', minValue: plan.from, ...(next ? { maxValue: next - 1 } : {}), unitText: 'credits' } }
+            : {}),
+        };
+      }),
+    },
+    faqPage(url, page.faqs),
   ];
 }
 
