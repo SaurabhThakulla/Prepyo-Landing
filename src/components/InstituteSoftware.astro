@@ -72,13 +72,15 @@ const field =
         </select>
         <input name="phone" type="tel" required autocomplete="tel-national" placeholder="Phone Number" aria-label="Phone number" class={cn(field, 'min-w-0 flex-1')} />
       </div>
+      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
       <textarea name="message" rows="3" placeholder="Message" aria-label="Message" class={cn(field, 'h-auto py-2.5')}></textarea>
-      <button type="submit" class="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm tracking-wide hover:bg-primary/90 transition-colors">
+      <button type="submit" class="w-full disabled:opacity-60 h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm tracking-wide hover:bg-primary/90 transition-colors">
         SUBMIT
       </button>
       <p class="text-xs text-muted-foreground text-center hidden" data-demo-sent>
-        Your email app opened with the request. Send it and we will reply within a day.
+        Thanks! We got your request and will reply within a day.
       </p>
+      <p class="text-xs text-destructive text-center hidden" data-demo-error></p>
     </form>
   </section>
 
@@ -424,7 +426,7 @@ const field =
 </style>
 
 <script>
-  import { CONTACT_EMAIL } from '@/consts';
+  import { APP_URL, CONTACT_EMAIL } from '@/consts';
   import { initHeroSky } from '@/scripts/hero-sky';
 
   const sky = document.querySelector<HTMLCanvasElement>('[data-hero-sky]');
@@ -450,9 +452,7 @@ const field =
   }
 
   const form = document.querySelector<HTMLFormElement>('[data-demo-form]')!;
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const f = new FormData(form);
+  const openMail = (f: FormData) => {
     const body = [
       `Name: ${f.get('name')}`,
       `Institute: ${f.get('institute')}`,
@@ -463,6 +463,43 @@ const field =
     ].join('\n');
     const subject = `${form.dataset.exam} institute software demo — ${f.get('institute')}`;
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    form.querySelector('[data-demo-sent]')!.classList.remove('hidden');
+  };
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const f = new FormData(form);
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const sent = form.querySelector('[data-demo-sent]')!;
+    const error = form.querySelector('[data-demo-error]')!;
+    sent.classList.add('hidden');
+    error.classList.add('hidden');
+    button.disabled = true;
+    try {
+      const res = await fetch(`${APP_URL}/api/v1/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: f.get('name'),
+          institute: f.get('institute'),
+          email: f.get('email'),
+          phone: `${f.get('code')} ${f.get('phone')}`,
+          exam: form.dataset.exam,
+          message: f.get('message') ?? '',
+          website: f.get('website') ?? '',
+        }),
+      });
+      // shortcut: until the API has /contact live (404) or email is off (503), fall back to the email app.
+      if (res.status === 404 || res.status === 503) return openMail(f);
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error?.message);
+      form.reset();
+      sent.classList.remove('hidden');
+    } catch (e) {
+      if (e instanceof TypeError) return openMail(f); // offline, or the API refused this site (CORS)
+      error.textContent = (e instanceof Error && e.message) || `We could not send that. Please email ${CONTACT_EMAIL}.`;
+      error.classList.remove('hidden');
+    } finally {
+      button.disabled = false;
+    }
   });
 </script>
