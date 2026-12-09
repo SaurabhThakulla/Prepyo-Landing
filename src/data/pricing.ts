@@ -18,6 +18,8 @@ export interface ExactPricingPlan {
   features: string[];
   /** After the price; "/ 30 days" when left out. */
   period?: string;
+  /** The ribbon over the name; "Best value" on a popular plan when left out. */
+  badge?: string;
 }
 
 /**
@@ -80,86 +82,115 @@ export const EXACT_PLANS: ExactPricingPlan[] = [
 
 /**
  * UPSC CDS and NCC plans, shown to visitors in India, priced in Indian rupees
- * (the field, like the backend column, is called priceNPR). The CDS ones must
- * agree with the `plans` rows of migration 000215. The NCC ones are the user's
- * prices of 2026-11-24 and have no `plans` row yet. Kept out of EXACT_PLANS so the
- * Nepal page, its FAQ and its structured data are unchanged.
+ * (the field, like the backend column, is called priceNPR). Each exam has its own
+ * Basic, monthly and long pass, as the app's /subscription page shows them
+ * (buildSubscriptionCards in prepyo/src/lib/subscriptions.ts). The prices must
+ * agree with the `plans` rows: CDS 000215, NCC 000322 and 000325 (NCC Monthly
+ * ₹119, 2026-12-09). Kept out of EXACT_PLANS so the Nepal page, its FAQ and its
+ * structured data are unchanged.
  */
-export const INDIA_PLANS: ExactPricingPlan[] = [
+export const CDS_PLANS: ExactPricingPlan[] = [
   {
     id: "free",
     name: "Basic",
-    exams: "UPSC CDS and NCC",
+    exams: "UPSC CDS",
     priceNPR: 0,
-    subtitle: "Free forever, nothing to buy",
+    subtitle: "Included with every account",
     popular: false,
-    cta: "Continue for free",
+    cta: "Start free",
     features: [
-      "CDS and NCC practice",
-      "5 practice tasks a day",
-      "1 full mock exam",
-      "UPSC 1/3 negative marking",
+      "Unlimited topic-wise practice in English, GK and Maths",
+      "1 free CDS full mock test",
+      "UPSC 1/3 negative marking and 2-hour timer",
+      "Answer keys and explanations",
+      "Automatic Mistake Notebook",
     ],
   },
   {
     id: "cds_monthly",
     name: "CDS Monthly",
-    exams: "UPSC CDS",
+    exams: "For IMA, INA, AFA and OTA written prep",
     priceNPR: 199,
-    subtitle: "One-time · 30 days",
-    popular: false,
+    period: "/ month",
+    subtitle: "One-time · 30 days, nothing renews",
+    popular: true,
+    badge: "Recommended",
     cta: "Get CDS Monthly",
     features: [
-      "30 days of UPSC CDS",
-      "Every CDS paper, English, GK and Maths",
-      "Answer keys and explanations",
-      "Mistake Notebook",
+      "Everything in Basic",
+      "Unlimited full CDS mock tests",
+      "Full score reports by section",
+      "UPSC CDS access only",
     ],
   },
   {
     id: "cds_annual",
     name: "CDS 1-Year Pass",
-    exams: "UPSC CDS",
+    exams: "Both CDS cycles (I and II) in one year",
     priceNPR: 1199,
     period: "/ year",
-    subtitle: "One-time · 365 days",
-    popular: true,
+    subtitle: "One-time · 365 days, nothing renews",
+    popular: false,
+    badge: "Best value",
     cta: "Get the 1-Year Pass",
     features: [
-      "365 days of UPSC CDS",
-      "Every CDS paper, English, GK and Maths",
-      "Answer keys and explanations",
-      "Mistake Notebook",
+      "Everything in CDS Monthly",
+      "365 days of unlimited CDS mock tests",
+      "Save 50% on paying monthly",
+      "UPSC CDS access only",
+    ],
+  },
+];
+
+export const NCC_PLANS: ExactPricingPlan[] = [
+  {
+    id: "free",
+    name: "Basic",
+    exams: "NCC 'B' and 'C' certificate",
+    priceNPR: 0,
+    subtitle: "Included with every account",
+    popular: false,
+    cta: "Start free",
+    features: [
+      "Unlimited practice in Common and Wing subjects",
+      "1 free 'B' or 'C' certificate mock test",
+      "DG NCC marking (+2 right, -0.5 wrong) and 3-hour timer",
+      "Army, Naval and Air Wing syllabi",
+      "Answer keys and Mistake Notebook",
     ],
   },
   {
-    id: "ncc_b",
-    name: "NCC B Certificate",
-    exams: "NCC",
-    priceNPR: 199,
-    subtitle: "One-time · 30 days",
-    popular: false,
-    cta: "Get NCC B",
+    id: "ncc_monthly",
+    name: "NCC Monthly",
+    exams: "For 'B' and 'C' certificate cadets",
+    priceNPR: 119,
+    period: "/ month",
+    subtitle: "One-time · 30 days, nothing renews",
+    popular: true,
+    badge: "Recommended",
+    cta: "Get NCC Monthly",
     features: [
-      "30 days of NCC B certificate practice",
-      "Full timed practice papers",
-      "Answer keys and explanations",
-      "Mistake Notebook",
+      "Everything in Basic",
+      "Unlimited 'B' and 'C' full mocks (175 questions)",
+      "Written score report by subject",
+      "NCC access only",
     ],
   },
   {
-    id: "ncc_c",
-    name: "NCC C Certificate",
-    exams: "NCC",
-    priceNPR: 299,
-    subtitle: "One-time · 30 days",
+    id: "ncc_pass",
+    name: "NCC 3.5-Year Pass",
+    exams: "One payment from your 'B' to your 'C'",
+    priceNPR: 399,
+    period: "/ 3.5 years",
+    subtitle: "One-time · 1,278 days, nothing renews",
     popular: false,
-    cta: "Get NCC C",
+    badge: "Best value",
+    cta: "Get the 3.5-Year Pass",
     features: [
-      "30 days of NCC C certificate practice",
-      "Full timed practice papers",
-      "Answer keys and explanations",
-      "Mistake Notebook",
+      "Everything in NCC Monthly",
+      "3.5 years of unlimited NCC mock tests",
+      "Save over 90% on paying monthly",
+      "NCC access only",
     ],
   },
 ];

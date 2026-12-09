@@ -55,6 +55,7 @@ const nepal = plans === EXACT_PLANS;
       {
         plans.map((plan) => {
           const isPop = plan.popular;
+          const badge = plan.badge ?? (isPop ? "Best value" : "");
           const href = appUrl(plan.id === "free" ? "/" : "/subscription");
 
           return (
@@ -69,11 +70,11 @@ const nepal = plans === EXACT_PLANS;
               <div class="h-full flex flex-col rounded-[15px] bg-card p-6 sm:p-7">
                 {/* Rendered on every card, hidden on most, so the prices line up across cards. */}
                 <span
-                  class:list={["inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-foreground/80 mb-3", !isPop && "invisible"]}
-                  aria-hidden={!isPop}
+                  class:list={["inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-foreground/80 mb-3", !badge && "invisible"]}
+                  aria-hidden={!badge}
                 >
                   <span class="h-1.5 w-4 rounded-full bg-gradient-to-r from-primary to-sky-400" />
-                  Best value
+                  {badge || "Best value"}
                 </span>
                 <h3 class="font-display text-lg font-bold leading-7 min-h-14 text-foreground">{plan.name}</h3>
                 <p class="mt-1 text-sm text-muted-foreground">{plan.exams}</p>
