@@ -85,8 +85,8 @@ export const EXACT_PLANS: ExactPricingPlan[] = [
  * (the field, like the backend column, is called priceNPR). Each exam has its own
  * Basic, monthly and long pass, as the app's /subscription page shows them
  * (buildSubscriptionCards in prepyo/src/lib/subscriptions.ts). The prices must
- * agree with the `plans` rows: CDS 000215, NCC 000322 and 000325 (NCC Monthly
- * ₹119, 2026-12-09). Kept out of EXACT_PLANS so the Nepal page, its FAQ and its
+ * agree with the `plans` rows: CDS 000215, NCC 000322, 000325 and 000329 (NCC Monthly
+ * ₹119, 2026-12-09; 3-Year Pass ₹199, 2026-12-10). Kept out of EXACT_PLANS so the Nepal page, its FAQ and its
  * structured data are unchanged.
  */
 export const CDS_PLANS: ExactPricingPlan[] = [
@@ -178,17 +178,17 @@ export const NCC_PLANS: ExactPricingPlan[] = [
   },
   {
     id: "ncc_pass",
-    name: "NCC 3.5-Year Pass",
+    name: "NCC 3-Year Pass",
     exams: "One payment from your 'B' to your 'C'",
-    priceNPR: 399,
-    period: "/ 3.5 years",
-    subtitle: "One-time · 1,278 days, nothing renews",
+    priceNPR: 199,
+    period: "/ 3 years",
+    subtitle: "One-time · 1,095 days, nothing renews",
     popular: false,
     badge: "Best value",
-    cta: "Get the 3.5-Year Pass",
+    cta: "Get the 3-Year Pass",
     features: [
       "Everything in NCC Monthly",
-      "3.5 years of unlimited NCC mock tests",
+      "3 years of unlimited NCC mock tests",
       "Save over 90% on paying monthly",
       "NCC access only",
     ],
