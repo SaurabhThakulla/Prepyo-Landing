@@ -4,6 +4,7 @@ import { Icon } from 'astro-icon/components';
 import { appUrl } from '@/consts';
 import { EXACT_PLANS } from '@/data/pricing';
 import MilitaryScene from '@/components/MilitaryScene.astro';
+import CanadaScene from '@/components/CanadaScene.astro';
 
 /**
  * The landing hero: a Himalayan skyline behind the headline, and a laptop showing the
@@ -25,8 +26,13 @@ interface Props {
   /** Base name in /images of the dashboard capture: `<shot>.webp` and `<shot>-960.webp`. */
   shot?: string;
   shotAlt?: string;
-  /** 'in' (the /in/ page, UPSC CDS and NCC): a battlefield in place of the mountains, prices in rupees. */
-  region?: 'np' | 'in';
+  /**
+   * 'in' (the /in/ page, UPSC CDS and NCC): a battlefield in place of the mountains, prices in rupees.
+   * 'ca' (the TCF & TEF Canada page): Canada in place of the mountains, prices in US dollars.
+   */
+  region?: 'np' | 'in' | 'ca';
+  /** A pill link above the headline. */
+  badge?: { href: string; label: string };
 }
 
 // Read from the pricing table so the line under the buttons cannot drift away
@@ -34,7 +40,7 @@ interface Props {
 const cheapestPaid = Math.min(...EXACT_PLANS.filter(plan => plan.priceNPR > 0).map(plan => plan.priceNPR));
 
 const {
-  lead = 'Full mock exams and instant AI feedback for PTE and IELTS. Every question type for EPS-TOPIK and JLPT, with native audio and help in English.',
+  lead = 'Full mock exams and instant AI feedback for PTE, IELTS, TCF and TEF Canada. Every question type for EPS‑TOPIK and JLPT, with native audio and help in English.',
   primaryCta = { href: appUrl('/'), label: 'Get started free' },
   secondaryCta = { href: '#pricing', label: 'Explore plans' },
   note = 'Start free on every exam.',
@@ -42,21 +48,38 @@ const {
   shot = 'hero-dashboard',
   shotAlt = 'The Prepyo dashboard on a laptop: questions practised in each skill, the active plan with its limits, and the skill profile.',
   region = 'np',
+  badge,
 } = Astro.props;
+
+const PRICE_LINE = {
+  np: `Paid plans start at NPR ${fromPrice}, paid with eSewa or Khalti.`,
+  in: `Paid plans start at ₹${fromPrice}.`,
+  ca: `Paid plans start at USD ${fromPrice}, paid by card or PayPal.`,
+};
 
 ---
 
 <section class="hero-ground" data-hero>
   <div class="relative">
-    <div class:list={['hero-sky', region === 'in' && 'hero-sky-in']} aria-hidden="true">
-      {region === 'in' ? <MilitaryScene /> : <canvas data-hero-sky></canvas>}
+    <div class:list={['hero-sky', region === 'in' && 'hero-sky-in', region === 'ca' && 'hero-sky-ca']} aria-hidden="true">
+      {region === 'in' ? <MilitaryScene /> : region === 'ca' ? <CanadaScene /> : <canvas data-hero-sky></canvas>}
     </div>
 
     <div class="mx-auto flex max-w-[72rem] flex-col items-center px-5 pt-10 text-center sm:px-6 md:pt-16 lg:pt-20">
+      {
+        badge && (
+          <a href={badge.href} class="hero-badge rise group" style="--i:0">
+            <Icon name="lucide:gauge" class="h-4 w-4 shrink-0 text-primary" />
+            <span>{badge.label}</span>
+            <Icon name="lucide:arrow-right" class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </a>
+        )
+      }
+
       <h1 class="hero-display rise font-display text-foreground" style="--i:0">
         <slot>
           <span class="lg:block">Prepare for PTE, IELTS,{' '}</span>
-          <span class="text-primary lg:block"><span class="whitespace-nowrap">EPS-TOPIK</span> &amp; JLPT.</span>
+          <span class="text-primary lg:block">TCF, TEF, <span class="whitespace-nowrap">EPS-TOPIK</span> &amp; JLPT.</span>
         </slot>
       </h1>
 
@@ -74,7 +97,7 @@ const {
         </div>
         <p class="mt-4 text-sm text-foreground/70 sm:text-base">{note}</p>
         <p class="mt-1 text-balance text-sm text-foreground/70 sm:text-base">
-          {region === 'in' ? `Paid plans start at ₹${fromPrice}.` : `Paid plans start at NPR ${fromPrice}, paid with eSewa or Khalti.`}
+          {PRICE_LINE[region]}
         </p>
       </div>
     </div>
@@ -133,6 +156,15 @@ const {
     background: linear-gradient(180deg, #0f110a 0%, #1b1e12 34%, #2a2d1b 56%, #393c26 76%, #1b1e12 100%);
   }
 
+  /* Canada: an autumn dusk, palest where the text is. */
+  .hero-sky-ca {
+    background: linear-gradient(180deg, #bcd8ec 0%, #e6f0f6 34%, #fdf1e2 54%, #f9cfa4 72%, #e79a78 100%);
+  }
+
+  :global(.dark) .hero-sky-ca {
+    background: linear-gradient(180deg, #070a1c 0%, #151a3c 44%, #40254f 66%, #7a3844 82%, #2a1428 100%);
+  }
+
   .hero-sky canvas {
     display: block;
     width: 100%;
@@ -143,6 +175,31 @@ const {
 
   .hero-sky canvas[data-ready='true'] {
     opacity: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid hsl(var(--foreground) / 0.12);
+    border-radius: 9999px;
+    background: hsl(var(--card) / 0.85);
+    color: hsl(var(--foreground));
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .hero-badge:hover {
+    background: hsl(var(--card));
+    border-color: hsl(var(--foreground) / 0.5);
+  }
+
+  .hero-badge:focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 3px;
   }
 
   .hero-display {

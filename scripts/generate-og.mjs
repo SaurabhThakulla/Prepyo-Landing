@@ -32,6 +32,12 @@ const CARDS = [
     pill: 'Start free · eSewa · Khalti',
   },
   {
+    file: 'og-tcf-tef.jpg',
+    title: ['TCF &amp; TEF Canada', 'preparation.'],
+    sub: ['A free French level check, then practice and full', 'mocks in listening, reading, writing and speaking.'],
+    pill: 'Free level check',
+  },
+  {
     file: 'og-eps-topik.jpg',
     title: ['EPS-TOPIK preparation', 'for work in Korea.'],
     sub: ['Learn Korean from Hangul, then practise every reading', 'and listening question type with Korean audio.'],

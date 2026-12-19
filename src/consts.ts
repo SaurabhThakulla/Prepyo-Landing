@@ -35,7 +35,7 @@ export function asset(path: string): string {
   return `${BASE_PATH}${path.replace(/^\//, '')}`;
 }
 
-export type ExamType = 'PTE' | 'IELTS' | 'EPS_TOPIK' | 'JAPANESE';
+export type ExamType = 'PTE' | 'IELTS' | 'FRENCH' | 'EPS_TOPIK' | 'JAPANESE';
 
 /**
  * Whether the Korean track (EPS-TOPIK practice and the Learn Korean course) is

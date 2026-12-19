@@ -1,0 +1,159 @@
+---
+/**
+ * The hero background of the TCF & TEF Canada page, in place of the Himalayan
+ * canvas: the Rockies at dusk, with Québec's Château Frontenac on the left,
+ * Ottawa's Parliament in the middle and Toronto's CN Tower on the right, a lake
+ * in front and maple leaves coming down.
+ *
+ * Drawn shapes, no photos. Silhouettes are `currentColor`, so the theme sets
+ * their shade; the sky behind is Hero's `.hero-sky-ca`.
+ */
+
+// Deterministic, so every build draws the same leaves and trees.
+let seed = 23;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const LEAF_COLOURS = ['#c4311f', '#dc5a26', '#e88d2c'];
+// Kept to the flanks, clear of the buttons above the laptop.
+const LEAVES = Array.from({ length: 26 }, (_, i) => {
+  const x = i % 2 ? 1180 + rand() * 410 : 10 + rand() * 410;
+  return { x, y: 24 + rand() * 266, size: 0.0045 + rand() * 0.0075, turn: rand() * 360, fill: LEAF_COLOURS[i % 3] };
+});
+// Phones only see the middle, where the laptop covers Ottawa: a row of leaves just above it.
+const PHONE_LEAVES = [[622, 186, 0.008, 20], [676, 182, 0.0055, 200], [742, 188, 0.007, 300], [852, 184, 0.006, 80], [918, 188, 0.008, 340], [978, 184, 0.006, 130]];
+// Tall spruces at both edges, short ones along the far shore.
+const SPRUCES = [
+  ...[-6, 38, 76, 112, 1496, 1530, 1566, 1604].map(x => ({ x, y: 424, size: 1.25 + rand() * 0.65 })),
+];
+const SHORE = Array.from({ length: 46 }, (_, i) => ({ x: i * 36 + rand() * 18, y: 342, size: 0.2 + rand() * 0.22 }));
+const TORONTO = [
+  [1128, 262, 30], [1162, 228, 26], [1192, 250, 34], [1230, 206, 28], [1330, 236, 30],
+  [1364, 196, 26], [1394, 222, 34], [1432, 252, 30], [1466, 276, 36],
+];
+---
+
+<svg class="can-scene" viewBox="0 0 1600 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <path
+      id="can-leaf"
+      d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"
+    />
+    {/* Stands on y = 0. */}
+    <path id="can-spruce" d="M0,-120 L12,-92 L6,-94 L20,-66 L10,-69 L28,-38 L14,-42 L34,-10 L4,-14 L4,0 L-4,0 L-4,-14 L-34,-10 L-14,-42 L-28,-38 L-10,-69 L-20,-66 L-6,-94 L-12,-92 Z" />
+  </defs>
+
+  {/* The Rockies, with snow on the peaks. */}
+  <g opacity="0.3">
+    <path d="M0,350 L0,262 L90,206 L150,240 L250,158 L330,226 L420,188 L520,262 L620,226 L700,268 L800,236 L900,270 L990,224 L1080,258 L1180,180 L1260,232 L1360,150 L1450,222 L1530,192 L1600,238 L1600,350 Z" />
+    <path class="can-snow" d="M250,158 L286,189 L268,186 L256,200 L240,184 L218,184 Z M420,188 L452,212 L434,210 L420,220 L404,206 L384,203 Z M1180,180 L1212,201 L1194,200 L1182,212 L1168,198 L1146,207 Z M1360,150 L1398,181 L1378,178 L1364,194 L1348,176 L1322,178 Z" />
+  </g>
+
+  {/* Québec: the Château Frontenac. */}
+  <g opacity="0.8">
+    <path d="M196,344 L196,252 L186,252 L204,214 L286,214 L286,172 L276,172 L292,112 L300,112 L300,100 L304,100 L304,112 L336,112 L336,100 L340,100 L340,112 L348,112 L364,172 L354,172 L354,222 L432,222 L450,258 L440,258 L440,344 Z" />
+    <path d="M166,344 L166,238 L160,238 L181,184 L202,238 L196,238 L196,344 Z M436,344 L436,244 L430,244 L451,192 L472,244 L466,244 L466,344 Z" />
+    <path d="M270,232 L262,232 L276,196 L290,232 L284,232 L284,262 L270,262 Z M362,236 L354,236 L368,202 L382,236 L376,236 L376,262 L362,262 Z" />
+    <g class="can-light">
+      {[0, 1, 2, 3, 4, 5].flatMap(row => [300, 314, 328].map(x => <rect x={x} y={186 + row * 24} width="5" height="10" />))}
+      {[0, 1, 2].flatMap(row => [212, 230, 248, 378, 396, 414].map(x => <rect x={x} y={268 + row * 22} width="5" height="9" />))}
+      {[0, 1, 2, 3].flatMap(row => [179, 449].map(x => <rect x={x} y={252 + row * 22} width="4" height="9" />))}
+    </g>
+  </g>
+
+  {/* Ottawa: Parliament and the Peace Tower (what a phone sees). */}
+  <g opacity="0.62">
+    <path d="M706,344 L706,308 L698,308 L708,290 L786,290 L786,246 L782,246 L792,222 L799,222 L799,204 L801,204 L801,222 L808,222 L818,246 L814,246 L814,290 L892,290 L902,308 L894,308 L894,344 Z" />
+    <path d="M690,344 L690,300 L684,300 L698,270 L712,300 L706,300 L706,344 Z M894,344 L894,300 L888,300 L902,270 L916,300 L910,300 L910,344 Z" />
+    <path class="can-flag" d="M801,204 L819,208 L801,213 Z" />
+    <g class="can-light">
+      <circle cx="800" cy="257" r="5" />
+      {[722, 738, 754, 770, 828, 844, 860, 876].map(x => <rect x={x} y="314" width="4" height="10" />)}
+    </g>
+  </g>
+
+  {/* Toronto: the CN Tower, the dome and the towers downtown. */}
+  <g opacity="0.8">
+    {TORONTO.map(([x, y, width]) => <rect x={x} y={y} width={width} height={344 - y} />)}
+    <path d="M1292,344 L1298,168 L1306,168 L1312,344 Z M1300.6,168 L1301.4,62 L1302.6,62 L1303.4,168 Z" />
+    <path d="M1284,164 C1284,154 1292,150 1302,150 C1312,150 1320,154 1320,164 L1312,174 L1292,174 Z" />
+    <rect x="1296" y="118" width="12" height="7" rx="3" />
+    <path d="M1316,344 C1316,312 1344,300 1366,300 C1388,300 1416,312 1416,344 Z" />
+    <g class="can-light">
+      {TORONTO.flatMap(([x, y, width], t) =>
+        Array.from({ length: Math.floor((330 - y) / 15) }, (_, row) =>
+          [6, width - 10].map((dx, col) => (row + col + t) % 3 !== 0 && <rect x={x + dx} y={y + 10 + row * 15} width="4" height="6" />),
+        ),
+      )}
+    </g>
+  </g>
+
+  {/* The far shore, the lake and a canoe. */}
+  <g opacity="0.85">{SHORE.map(({ x, y, size }) => <use href="#can-spruce" transform={`translate(${x},${y + 2}) scale(${size})`} />)}</g>
+  <rect class="can-lake" x="0" y="342" width="1600" height="88" />
+  <g class="can-light" opacity="0.5">
+    {[[250, 358, 120], [420, 372, 80], [700, 360, 190], [1040, 374, 90], [1250, 358, 110], [1330, 378, 70]].map(([x, y, w]) => (
+      <rect x={x} y={y} width={w} height="1.6" rx="0.8" />
+    ))}
+  </g>
+  <g transform="translate(318,384)">
+    <path d="M-52,-8 C-40,2 40,2 52,-8 C48,10 34,12 0,12 C-34,12 -48,10 -52,-8 Z" />
+    <circle cx="-20" cy="-23" r="5" /><path d="M-27,-1 L-25,-17 L-15,-17 L-12,-1 Z M-16,-15 L2,-6 L1,-3 L-18,-10 Z M2,-24 L4,-24 L-2,12 L-5,12 Z" />
+    <circle cx="20" cy="-23" r="5" /><path d="M13,-1 L15,-17 L25,-17 L28,-1 Z M24,-15 L42,-6 L41,-3 L22,-10 Z M42,-24 L44,-24 L38,12 L35,12 Z" />
+  </g>
+
+  {SPRUCES.map(({ x, y, size }) => <use href="#can-spruce" transform={`translate(${x},${y}) scale(${size})`} />)}
+  {LEAVES.map(({ x, y, size, turn, fill }) => <use href="#can-leaf" fill={fill} transform={`translate(${x},${y}) rotate(${turn}) scale(${size})`} />)}
+  <g class="can-phone">
+    {PHONE_LEAVES.map(([x, y, size, turn], i) => <use href="#can-leaf" fill={LEAF_COLOURS[i % 3]} transform={`translate(${x},${y}) rotate(${turn}) scale(${size})`} />)}
+  </g>
+</svg>
+
+<style>
+  .can-scene {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(430px, 55%);
+    fill: currentColor;
+    color: #35304f;
+  }
+
+  @media (min-width: 640px) {
+    .can-phone {
+      display: none;
+    }
+  }
+
+  .can-snow {
+    fill: #fff;
+  }
+
+  .can-light {
+    fill: #ffe3b0;
+  }
+
+  .can-flag {
+    fill: #c4311f;
+  }
+
+  .can-lake {
+    fill: #7f86ab;
+  }
+
+  :global(.dark) .can-scene {
+    color: #05060f;
+  }
+
+  :global(.dark) .can-snow {
+    fill: #aab4d8;
+  }
+
+  :global(.dark) .can-light {
+    fill: #f2b45c;
+  }
+
+  :global(.dark) .can-lake {
+    fill: #141a38;
+  }
+</style>

@@ -46,6 +46,7 @@ const EXPLORE_LINKS = india
 const GUIDE_LINKS = india ? [] : [
   { href: asset("/pte-academic-preparation/"), label: "PTE Academic prep" },
   { href: asset("/ielts-academic-preparation/"), label: "IELTS Academic prep" },
+  { href: asset("/tcf-tef-canada-preparation/"), label: "TCF & TEF Canada prep" },
   ...(KOREAN_LIVE
     ? [
         { href: asset("/eps-topik-preparation/"), label: "EPS-TOPIK prep" },
@@ -96,8 +97,8 @@ const year = new Date().getFullYear();
           {india
             ? "UPSC CDS and NCC practice for learners in India."
             : KOREAN_LIVE
-              ? "PTE, IELTS, EPS-TOPIK and JLPT practice, built for learners in Nepal."
-              : "PTE, IELTS and JLPT practice, built for learners in Nepal."}
+              ? "PTE, IELTS, TCF, TEF, EPS-TOPIK and JLPT practice, built for learners in Nepal."
+              : "PTE, IELTS, TCF, TEF and JLPT practice, built for learners in Nepal."}
           Founded by {FOUNDER_NAME}.
         </p>
         <ul class="space-y-1 text-xs text-muted-foreground">

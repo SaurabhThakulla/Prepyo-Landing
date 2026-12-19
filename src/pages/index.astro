@@ -11,7 +11,7 @@ import Testimonials from '@/components/Testimonials.astro';
 import AskDanfe from '@/components/AskDanfe.astro';
 import { FAQS } from '@/data/faq';
 import { faqPage, howTo, organization, softwareApplication, webPage, website } from '@/lib/schema';
-import { BASE_PATH, homeAlternates, KOREAN_LIVE } from '@/consts';
+import { asset, BASE_PATH, homeAlternates, KOREAN_LIVE } from '@/consts';
 
 /**
  * The public landing page for Prepyo.
@@ -27,12 +27,12 @@ const url = new URL(Astro.url.pathname, origin);
 
 const title = 'Prepyo — All-in-One Exam Practice Platform';
 const description = KOREAN_LIVE
-  ? 'Prepare for PTE, IELTS, EPS-TOPIK and JLPT from Nepal: full mocks, instant speaking and writing feedback, and Korean and Japanese practice with audio.'
-  : 'Prepare for PTE, IELTS and JLPT from Nepal: full mocks, instant speaking and writing feedback, and Japanese practice with audio.';
+  ? 'Prepare for PTE, IELTS, TCF, TEF, EPS-TOPIK and JLPT from Nepal: full mocks, instant speaking and writing feedback, and Korean and Japanese practice with audio.'
+  : 'Prepare for PTE, IELTS, TCF, TEF and JLPT from Nepal: full mocks, instant speaking and writing feedback, and Japanese practice with audio.';
 
 // Bump when the page's content is reviewed — it is the freshness date search
 // and answer engines read.
-const UPDATED = '2026-10-04';
+const UPDATED = '2026-12-19';
 
 // Built from the same arrays the sections render, so the markup cannot drift
 // away from what a visitor actually sees.
@@ -55,7 +55,7 @@ const schema = [
 >
   {/* The hero and the phone section run edge to edge; everything after them
       sits in the reading-width container the layout would otherwise provide. */}
-  <Hero />
+  <Hero badge={{ href: asset('/tcf-tef-canada-preparation/'), label: 'French for Canada? Free TCF & TEF level check' }} />
   <MobileSection />
   <div class="w-full lg:max-w-[80vw] 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
     <ProblemSection />

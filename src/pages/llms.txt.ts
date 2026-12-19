@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { asset, CONTACT_EMAIL, GOOGLE_BUSINESS_URL, KOREAN_LIVE, SOCIAL_LINKS } from '@/consts';
 import { getCollection } from 'astro:content';
-import { EPS_PAGE, IELTS_PAGE, PTE_PAGE } from '@/data/exam-pages';
+import { EPS_PAGE, FRENCH_PAGE, IELTS_PAGE, PTE_PAGE } from '@/data/exam-pages';
 import { INSTITUTE_PAGES } from '@/data/institutes';
 
 /**
@@ -16,12 +16,15 @@ export const GET: APIRoute = async ({ site }) => {
   const origin = site ?? new URL('https://www.prepyo.online');
   const link = (path: string) => new URL(asset(path), origin).href;
 
-  const exams = KOREAN_LIVE ? 'PTE Academic, IELTS Academic and EPS-TOPIK (Korean)' : 'PTE Academic and IELTS Academic';
+  const exams = KOREAN_LIVE
+    ? 'PTE Academic, IELTS Academic, TCF Canada, TEF Canada and EPS-TOPIK (Korean)'
+    : 'PTE Academic, IELTS Academic, TCF Canada and TEF Canada';
 
   const pages = [
     `- [Prepyo home](${link('/')}): what Prepyo is, the plans and prices in NPR, and general FAQs.`,
     `- [${PTE_PAGE.name} preparation](${link(PTE_PAGE.slug)}): ${PTE_PAGE.metaDescription}`,
     `- [${IELTS_PAGE.name} preparation](${link(IELTS_PAGE.slug)}): ${IELTS_PAGE.metaDescription}`,
+    `- [${FRENCH_PAGE.name} preparation](${link(FRENCH_PAGE.slug)}): ${FRENCH_PAGE.metaDescription}`,
     ...(KOREAN_LIVE
       ? [
           `- [${EPS_PAGE.name} preparation](${link(EPS_PAGE.slug)}): ${EPS_PAGE.metaDescription}`,
@@ -44,9 +47,9 @@ export const GET: APIRoute = async ({ site }) => {
   const body = [
     '# Prepyo',
     '',
-    `> Prepyo is an online test-preparation platform for learners in Nepal, covering ${exams}. It offers full-length mock exams and task-by-task practice with instant AI feedback, scored against the criteria the test owners publish. Payments are in Nepali rupees via eSewa, Khalti and Fonepay.`,
+    `> Prepyo is an online test-preparation platform for learners in Nepal, covering ${exams}. It offers full-length mock exams and task-by-task practice with instant AI feedback, scored against the criteria the test owners publish. Payments are in Nepali rupees via eSewa, Khalti and Fonepay; the TCF and TEF plans are in US dollars, by card or PayPal.`,
     '',
-    `Prepyo is independent: it is not affiliated with ${KOREAN_LIVE ? 'Pearson, IDP, the British Council, Cambridge or HRD Korea' : 'Pearson, IDP, the British Council or Cambridge'}, and its scores are estimates for practice, not official results.`,
+    `Prepyo is independent: it is not affiliated with ${KOREAN_LIVE ? 'Pearson, IDP, the British Council, Cambridge, France Éducation international, CCI Paris Île-de-France or HRD Korea' : 'Pearson, IDP, the British Council, Cambridge, France Éducation international or CCI Paris Île-de-France'}, and its scores are estimates for practice, not official results.`,
     '',
     '## Pages',
     '',

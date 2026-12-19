@@ -48,8 +48,8 @@ export function organization(site: URL): JsonLdNode {
       height: 176,
     },
     description: KOREAN_LIVE
-      ? 'PTE Academic, IELTS Academic and EPS-TOPIK Korean test preparation built for learners in Nepal, with full-length mock exams and practice marked against the published criteria.'
-      : 'PTE Academic and IELTS Academic test preparation built for students in Nepal, with full-length mock exams marked against the published band descriptors.',
+      ? 'PTE Academic, IELTS Academic, TCF Canada, TEF Canada and EPS-TOPIK Korean test preparation built for learners in Nepal, with full-length mock exams and practice marked against the published criteria.'
+      : 'PTE Academic, IELTS Academic, TCF Canada and TEF Canada test preparation built for students in Nepal, with full-length mock exams marked against the published band descriptors.',
     email: CONTACT_EMAIL,
     founder: founder(site),
     sameAs: [...SOCIAL_LINKS.map(link => link.href), GOOGLE_BUSINESS_URL],

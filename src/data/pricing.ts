@@ -142,6 +142,64 @@ export const CDS_PLANS: ExactPricingPlan[] = [
   },
 ];
 
+/**
+ * TCF and TEF Canada plans, priced in US dollars and paid through Paddle (the
+ * field, like the backend column, is called priceNPR). Must agree with the `plans`
+ * rows (000344, 000355) and the app's cards (buildSubscriptionCards, FRENCH).
+ */
+export const FRENCH_PLANS: ExactPricingPlan[] = [
+  {
+    id: "free",
+    name: "Basic",
+    exams: "TCF Canada and TEF Canada",
+    priceNPR: 0,
+    subtitle: "Included with every account",
+    popular: false,
+    cta: "Take the free level check",
+    features: [
+      "Free level check with your NCLC estimate",
+      "Lessons at every level",
+      "5 practice tasks a day",
+      "5 AI-marked answers a month",
+      "1 full mock",
+    ],
+  },
+  {
+    id: "french_monthly",
+    name: "French Monthly",
+    exams: "TCF Canada and TEF Canada",
+    priceNPR: 18,
+    subtitle: "One-time · 30 days, nothing renews",
+    popular: true,
+    badge: "Most popular",
+    cta: "Get French Monthly",
+    features: [
+      "Unlimited practice",
+      "1,100 AI-marked answers",
+      "40 full mocks a month",
+      "Help in English",
+      "AI Coach",
+    ],
+  },
+  {
+    id: "french_annual",
+    name: "French 1-Year Pass",
+    exams: "A year to reach your NCLC target",
+    priceNPR: 100,
+    period: "/ year",
+    subtitle: "One-time · 365 days, nothing renews",
+    popular: false,
+    badge: "Best value",
+    cta: "Get the 1-Year Pass",
+    features: [
+      "Everything in French Monthly",
+      "13,200 AI-marked answers",
+      "40 full mocks a month",
+      "Save 54% on paying monthly",
+    ],
+  },
+];
+
 export const NCC_PLANS: ExactPricingPlan[] = [
   {
     id: "free",

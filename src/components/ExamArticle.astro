@@ -6,13 +6,13 @@ import FAQSection from '@/components/FAQSection.astro';
 import SubscriptionSection from '@/components/SubscriptionSection.astro';
 import Hero from '@/components/Hero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
-import { EXACT_PLANS } from '@/data/pricing';
+import { EXACT_PLANS, FRENCH_PLANS } from '@/data/pricing';
 import ProblemSection from '@/components/ProblemSection.astro';
 import { asset } from '@/consts';
 import type { ExamPage, Skill, TaskType } from '@/data/exam-pages';
 
 /**
- * The shared layout for each exam's own page (PTE, IELTS, EPS-TOPIK, JLPT).
+ * The shared layout for each exam's own page (PTE, IELTS, TCF & TEF, EPS-TOPIK, JLPT).
  *
  * The H1 comes straight from the page data and carries the exam's name, which
  * is what a search engine reads as the page's topic; the FAQ holds the plain
@@ -26,6 +26,7 @@ const { page } = Astro.props;
 const isPte = page.exam === 'PTE';
 const isEps = page.exam === 'EPS_TOPIK';
 const isJlpt = page.exam === 'JAPANESE';
+const isFrench = page.exam === 'FRENCH';
 // EPS-TOPIK and JLPT: multiple choice only, no full mock, and their own cheaper Premium.
 const isAsia = isEps || isJlpt;
 
@@ -36,10 +37,12 @@ const heroNote = isEps
   ? 'Practice questions and the Learn Korean course are free.'
   : isJlpt
     ? 'Start free with practice questions every day.'
-    : 'Your first full mock test is free.';
-const fromPrice = EXACT_PLANS.find(plan => plan.id === (isAsia ? 'elite_asia' : 'elite'))!.priceNPR;
+    : isFrench
+      ? 'About 45 minutes. Choose TCF or TEF when you sign up, and the check is on your home page.'
+      : 'Your first full mock test is free.';
+const fromPrice = [...EXACT_PLANS, ...FRENCH_PLANS].find(plan => plan.id === (isFrench ? 'french_monthly' : isAsia ? 'elite_asia' : 'elite'))!.priceNPR;
 // The dashboard as a learner of this exam sees it; the default capture is IELTS.
-const shot = isPte ? 'hero-dashboard-pte' : isEps ? 'hero-dashboard-eps' : isJlpt ? 'hero-dashboard-jlpt' : 'hero-dashboard';
+const shot = isPte ? 'hero-dashboard-pte' : isEps ? 'hero-dashboard-eps' : isJlpt ? 'hero-dashboard-jlpt' : isFrench ? 'hero-dashboard-french' : 'hero-dashboard';
 const shotAlt = `The Prepyo dashboard for ${page.name} on a laptop: questions practised in each skill and the active plan.`;
 
 const SKILL_TABS: { id: Skill; label: string }[] = [
@@ -130,7 +133,7 @@ function guessTaskMeta(name: string, skill?: Skill) {
 }
 ---
 
-<Hero lead={page.standfirst} primaryCta={page.primaryCta} secondaryCta={{ href: '#blueprint', label: 'See how it works' }} note={heroNote} fromPrice={fromPrice} shot={shot} shotAlt={shotAlt}>
+<Hero lead={page.standfirst} primaryCta={page.primaryCta} secondaryCta={{ href: '#blueprint', label: 'See how it works' }} note={heroNote} fromPrice={fromPrice} shot={shot} shotAlt={shotAlt} region={isFrench ? 'ca' : 'np'}>
   {h1Rest !== null ? <><span class="text-primary">{page.name}</span>{h1Rest}</> : page.h1}
 </Hero>
 
@@ -325,7 +328,18 @@ function guessTaskMeta(name: string, skill?: Skill) {
 </article>
 </div>
 
-<SubscriptionSection />
+{
+  isFrench ? (
+    <SubscriptionSection
+      plans={FRENCH_PLANS}
+      currency="USD"
+      heading="TCF & TEF Canada plans"
+      lead="Start free. Pay once by card, PayPal, Apple Pay or Google Pay for 30 days or a whole year. Nothing renews."
+    />
+  ) : (
+    <SubscriptionSection />
+  )
+}
 
 <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
   <FAQSection faqs={page.faqs} title={`${page.name} Frequently Asked Questions`} />

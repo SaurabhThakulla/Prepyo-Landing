@@ -1,0 +1,23 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ExamArticle from '@/components/ExamArticle.astro';
+import { FRENCH_PAGE } from '@/data/exam-pages';
+import { examPageGraph } from '@/lib/schema';
+import { BASE_PATH } from '@/consts';
+
+/** The TCF Canada and TEF Canada page, with the free French level check. */
+const origin = Astro.site ?? new URL(Astro.url.origin);
+const site = new URL(BASE_PATH, origin);
+const url = new URL(Astro.url.pathname, origin);
+---
+
+<Layout
+  title={FRENCH_PAGE.title}
+  description={FRENCH_PAGE.metaDescription}
+  schema={examPageGraph(site, url, FRENCH_PAGE)}
+  ogImage={FRENCH_PAGE.ogImage}
+  ogImageAlt={FRENCH_PAGE.h1}
+  fullWidth
+>
+  <ExamArticle page={FRENCH_PAGE} />
+</Layout>

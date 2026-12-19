@@ -547,4 +547,127 @@ export const JLPT_PAGE: ExamPage = {
   ],
 };
 
-export const EXAM_PAGES: ExamPage[] = [PTE_PAGE, IELTS_PAGE, EPS_PAGE, JLPT_PAGE];
+/**
+ * TCF Canada and TEF Canada, one page for both: the learner picks their test at sign-up.
+ *
+ * Formats and validity are from the exam bodies' own pages
+ * (france-education-international.fr/test/tcf-canada and
+ * lefrancaisdesaffaires.fr, TEF Canada), the NCLC 7 scores and the Express Entry
+ * rules from IRCC's language requirements page, all checked December 2026.
+ * Test centres and fees in Nepal are not stated: confirm them first.
+ */
+export const FRENCH_PAGE: ExamPage = {
+  slug: '/tcf-tef-canada-preparation/',
+  exam: 'FRENCH',
+  name: 'TCF & TEF Canada',
+  courseName: 'TCF Canada and TEF Canada French Preparation',
+  title: 'TCF & TEF Canada Preparation in Nepal — Free Level Check | Prepyo',
+  metaDescription:
+    'Prepare for TCF Canada or TEF Canada from Nepal: a free French level check with your NCLC estimate, lessons, practice in all four skills and full mocks.',
+  ogImage: '/images/og-tcf-tef.jpg',
+  updated: '2026-12-19',
+  eyebrow: 'Free level check',
+  h1: 'TCF & TEF Canada preparation, with a free level check',
+  standfirst:
+    'Find your French level in every skill first. Then practise listening, reading, writing and speaking for the test you are taking, from beginner to advanced.',
+  primaryCta: { label: 'Take the free level check', href: appUrl('/') },
+  testOwner: 'France Éducation international (TCF) and CCI Paris Île-de-France (TEF)',
+  mockup: { tag: 'NCLC 7', label: 'Level estimate', value: 'B2', lines: ['Writing: B2', 'Speaking: B2'] },
+  trust: [
+    { icon: 'lucide:gauge', label: 'Free level check in all four skills' },
+    { icon: 'lucide:mic', label: 'Writing and speaking marked by AI' },
+    { icon: 'lucide:languages', label: 'Help in English' },
+    { icon: 'lucide:credit-card', label: 'Pay by card, PayPal, Apple Pay or Google Pay' },
+  ],
+  format: [
+    { label: 'Used for', value: 'Economic immigration to Canada and Canadian citizenship' },
+    { label: 'Run by', value: 'TCF: France Éducation international. TEF: CCI Paris Île-de-France' },
+    { label: 'Common target', value: 'NCLC 7 in all four skills' },
+    { label: 'Listening', value: 'TCF: 39 questions, 35 minutes. TEF: 40 questions, 40 minutes' },
+    { label: 'Reading', value: 'TCF: 39 questions, 60 minutes. TEF: 40 questions, 60 minutes' },
+    { label: 'Writing', value: 'TCF: 3 tasks, 60 minutes. TEF: 2 sections, 60 minutes' },
+    { label: 'Speaking', value: 'TCF: 3 tasks, 12 minutes. TEF: 2 sections, 15 minutes' },
+    { label: 'Results', value: 'Valid for 2 years' },
+  ],
+  scoring: [
+    'Canada reads both tests through one scale, the NCLC (Niveaux de compétence linguistique canadiens). Each skill gets its own NCLC level, and the levels are not averaged.',
+    'For the Federal Skilled Worker Program, IRCC asks for at least NCLC 7 in all four skills in your first official language. On TCF Canada that is 458 in listening, 453 in reading, and 10 in both writing and speaking.',
+  ],
+  taskTypes: [
+    { skill: 'listening', name: 'TCF Listening', timing: '35 mins', blurb: 'Thirty-nine multiple-choice questions, each with four choices.' },
+    { skill: 'reading', name: 'TCF Reading', timing: '60 mins', blurb: 'Thirty-nine multiple-choice questions, each with four choices.' },
+    { skill: 'writing', name: 'TCF Writing Task 1', timing: '60 mins for all three tasks', blurb: 'Write a short message of 60 to 120 words.' },
+    { skill: 'writing', name: 'TCF Writing Task 2', timing: '60 mins for all three tasks', blurb: 'Tell an experience and give your opinion in 120 to 150 words.' },
+    { skill: 'writing', name: 'TCF Writing Task 3', timing: '60 mins for all three tasks', blurb: 'Sum up two opposite views, then give your own, in 120 to 180 words.' },
+    { skill: 'speaking', name: 'TCF Speaking Task 1', timing: '2 mins', blurb: 'An interview about you, with no time to prepare.' },
+    { skill: 'speaking', name: 'TCF Speaking Task 2', timing: '5½ mins', blurb: 'A role-play: prepare for two minutes, then ask questions to get information.' },
+    { skill: 'speaking', name: 'TCF Speaking Task 3', timing: '4½ mins', blurb: 'Give and defend your opinion on a question, with no time to prepare.' },
+    { skill: 'listening', name: 'TEF Listening', timing: '40 mins', blurb: 'Forty multiple-choice questions. A wrong answer costs nothing.' },
+    { skill: 'reading', name: 'TEF Reading', timing: '60 mins', blurb: 'Forty multiple-choice questions. A wrong answer costs nothing.' },
+    { skill: 'writing', name: 'TEF Writing Section A', timing: '25 mins', blurb: 'Continue a news article in at least 80 words.' },
+    { skill: 'writing', name: 'TEF Writing Section B', timing: '35 mins', blurb: 'Give and justify your point of view in at least 200 words.' },
+    { skill: 'speaking', name: 'TEF Speaking Section A', timing: '5 mins', blurb: 'Ask questions to get the information you need.' },
+    { skill: 'speaking', name: 'TEF Speaking Section B', timing: '10 mins', blurb: 'Present an advert and convince a friend who has objections.' },
+  ],
+  prepBlocks: [
+    {
+      title: 'Start with a free level check',
+      body: 'Reading, listening, one writing and one speaking task in about 45 minutes. You get a level from A1 to C2 in each skill, with an NCLC estimate.',
+      icon: 'lucide:gauge',
+    },
+    {
+      title: 'Three levels, beginner to advanced',
+      body: 'Lessons, grammar and practice set for A1–A2, B1–B2 and C1–C2, so you work at your level and move up.',
+      icon: 'lucide:layers',
+    },
+    {
+      title: 'Writing and speaking marked by AI',
+      body: 'Every answer comes back with marks and the reasons for them. TCF answers are marked out of 20, the scale the test uses.',
+      icon: 'lucide:clipboard-check',
+    },
+    {
+      title: 'Full TCF and TEF mocks',
+      body: 'The order, the number of questions and the timing of the test you chose, then your level in each skill.',
+      icon: 'lucide:play-circle',
+    },
+  ],
+  faqs: [
+    {
+      question: 'Is the French level check really free?',
+      answer:
+        'Yes. Create a free account, choose TCF Canada or TEF Canada, and the check is on your home page. It takes about 45 minutes and can be taken once: 10 reading and 6 listening questions, one writing task and one speaking task.',
+    },
+    {
+      question: 'What is the difference between TCF Canada and TEF Canada?',
+      answer:
+        'Both test listening, reading, writing and speaking, and Canada accepts both for Express Entry. TCF Canada is run by France Éducation international and has three writing and three speaking tasks. TEF Canada is run by CCI Paris Île-de-France and has two of each.',
+    },
+    {
+      question: 'What score do I need for NCLC 7?',
+      answer:
+        'On TCF Canada, at least 458 in listening, 453 in reading, and 10 in both writing and speaking. On TEF Canada, at least 249 in listening, 207 in reading, and 310 in both writing and speaking. For TEF, IRCC reads the “Équivalence ancien score” column of your certificate. Check IRCC’s page before you apply.',
+    },
+    {
+      question: 'How long are TCF Canada and TEF Canada results valid?',
+      answer:
+        'Two years. For Express Entry your results must be less than two years old both when you complete your profile and when you apply for permanent residence.',
+    },
+    {
+      question: 'I don’t know any French. Can I start here?',
+      answer:
+        'Yes. The beginner level starts at A1, with lessons and grammar practice before the exam tasks, and Help in English on paid plans.',
+    },
+    {
+      question: 'How do I pay for the French plans?',
+      answer:
+        'By card, PayPal, Apple Pay or Google Pay, in US dollars. Each plan is a single payment and never renews on its own.',
+    },
+    {
+      question: 'Is Prepyo’s result an official score?',
+      answer:
+        'No. Prepyo is independent of France Éducation international, CCI Paris Île-de-France and IRCC. Its levels are estimates to practise with, not official results.',
+    },
+  ],
+};
+
+export const EXAM_PAGES: ExamPage[] = [PTE_PAGE, IELTS_PAGE, FRENCH_PAGE, EPS_PAGE, JLPT_PAGE];
