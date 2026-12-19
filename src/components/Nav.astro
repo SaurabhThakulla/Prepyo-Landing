@@ -1,7 +1,8 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Button from '@/components/Button.astro';
-import { appUrl, asset, BASE_PATH, homeSection, KOREAN_LIVE, type ExamType } from '@/consts';
+import ExamMenuItem, { type Props as ExamOption } from '@/components/ExamMenuItem.astro';
+import { appUrl, asset, BASE_PATH, homeSection, KOREAN_LIVE } from '@/consts';
 import { INSTITUTE_PAGES } from '@/data/institutes';
 
 /**
@@ -46,21 +47,21 @@ const PAGE_LINKS = india
 
 // India's two exams share one section; without `exam` they are plain scroll
 // links and never touch the stored exam choice.
-const INDIA_EXAMS: { exam?: ExamType; label: string; target: string; targetClass: string; href: string }[] = [
-  { label: 'UPSC CDS', target: 'IMA · OTA', targetClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', href: sectionHref('cds-ncc') },
-  { label: 'NCC', target: 'B · C', targetClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400', href: sectionHref('cds-ncc') },
+const INDIA_EXAMS: ExamOption[] = [
+  { label: 'UPSC CDS', text: 'IMA and OTA entry', mark: '★', markClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-focus-visible:bg-emerald-600', href: sectionHref('cds-ncc') },
+  { label: 'NCC', text: 'B and C certificates', mark: 'B·C', markClass: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 group-hover:bg-amber-600 group-focus-visible:bg-amber-600', href: sectionHref('cds-ncc') },
 ];
 
 // PTE and IELTS have pages of their own now, so the dropdown is a real
 // navigation menu rather than three ways of scrolling to the same section.
-const NEPAL_EXAMS: { exam?: ExamType; label: string; target: string; targetClass: string; href: string }[] = [
-  { exam: 'PTE', label: 'PTE Academic', target: '79+', targetClass: 'bg-primary/10 text-primary', href: asset('/pte-academic-preparation/') },
-  { exam: 'IELTS', label: 'IELTS Academic', target: '8.0', targetClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400', href: asset('/ielts-academic-preparation/') },
-  { exam: 'FRENCH', label: 'TCF & TEF (French)', target: 'Canada', targetClass: 'bg-red-500/10 text-red-600 dark:text-red-400', href: asset('/tcf-tef-canada-preparation/') },
+const NEPAL_EXAMS: ExamOption[] = [
+  { exam: 'PTE', label: 'PTE Academic', text: 'English, scored out of 90', mark: 'En', markClass: 'bg-primary/10 text-primary group-hover:bg-primary group-focus-visible:bg-primary', href: asset('/pte-academic-preparation/') },
+  { exam: 'IELTS', label: 'IELTS Academic', text: 'English, scored in bands up to 9', mark: 'En', markClass: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 group-hover:bg-amber-600 group-focus-visible:bg-amber-600', href: asset('/ielts-academic-preparation/') },
+  { exam: 'FRENCH', label: 'TCF & TEF', text: 'French, for moving to Canada', mark: 'Fr', tag: 'Free check', markClass: 'bg-red-500/10 text-red-600 dark:text-red-400 group-hover:bg-red-600 group-focus-visible:bg-red-600', href: asset('/tcf-tef-canada-preparation/') },
   ...(KOREAN_LIVE
-    ? [{ exam: 'EPS_TOPIK' as const, label: 'EPS-TOPIK (Korean)', target: 'Korea', targetClass: 'bg-sky-500/10 text-sky-600 dark:text-sky-400', href: asset('/eps-topik-preparation/') }]
+    ? [{ exam: 'EPS_TOPIK' as const, label: 'EPS-TOPIK', text: 'Korean, for working in Korea', mark: '한', markClass: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 group-hover:bg-sky-600 group-focus-visible:bg-sky-600', href: asset('/eps-topik-preparation/') }]
     : []),
-  { exam: 'JAPANESE', label: 'JLPT (Japanese)', target: 'N5', targetClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-400', href: asset('/jlpt-preparation/') },
+  { exam: 'JAPANESE', label: 'JLPT', text: 'Japanese, for study or work in Japan', mark: '日', markClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 group-hover:bg-rose-600 group-focus-visible:bg-rose-600', href: asset('/jlpt-preparation/') },
 ];
 const EXAM_OPTIONS = india ? INDIA_EXAMS : NEPAL_EXAMS;
 
@@ -68,10 +69,6 @@ const EXAM_OPTIONS = india ? INDIA_EXAMS : NEPAL_EXAMS;
 const INSTITUTE_LINKS = india
   ? []
   : Object.values(INSTITUTE_PAGES).map(p => ({ href: asset(p.href), label: `${p.label} Institute Software`, text: p.navText, icon: p.navIcon }));
-
-// PTE is the default, so it is rendered pre-selected and the script only has to
-// correct it for visitors who previously chose IELTS.
-const DEFAULT_EXAM: ExamType = 'PTE';
 ---
 
 {/* At the top of a page the bar is open and transparent, so the hero sky runs
@@ -115,7 +112,7 @@ const DEFAULT_EXAM: ExamType = 'PTE';
             type="button"
             aria-expanded="false"
             aria-haspopup="true"
-            class="flex items-center gap-1.5 hover:text-foreground transition-colors py-1 text-xs xl:text-sm"
+            class="flex items-center gap-1.5 hover:text-foreground aria-expanded:text-foreground transition-colors py-1 text-xs xl:text-sm"
             data-products-trigger
           >
             <span>Exams</span>
@@ -123,24 +120,12 @@ const DEFAULT_EXAM: ExamType = 'PTE';
           </button>
 
           <div
-            class="absolute top-full left-0 mt-2 w-56 rounded-2xl bg-card border border-border p-2 shadow-xl space-y-1 z-50 hidden"
+            class="menu-panel absolute top-full left-0 mt-3 w-[21rem] rounded-2xl bg-card border border-border p-2 shadow-xl z-50"
             data-products-panel
           >
-            {
-              EXAM_OPTIONS.map(({ exam, label, target, targetClass, href }) => (
-                <a
-                  href={href}
-                  data-exam-option={exam}
-                  class:list={[
-                    'w-full p-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition-colors cursor-pointer hover:bg-accent hover:text-accent-foreground',
-                    exam === DEFAULT_EXAM && 'bg-accent text-accent-foreground',
-                  ]}
-                >
-                  <span>{label}</span>
-                  <span class={`text-[10px] px-1.5 py-0.5 rounded font-mono ${targetClass}`}>{target}</span>
-                </a>
-              ))
-            }
+            <span class="menu-glow" data-menu-glow></span>
+            <span class="block px-3 pt-2 pb-1.5 text-xs font-semibold text-muted-foreground">Choose your exam</span>
+            {EXAM_OPTIONS.map((option, i) => <ExamMenuItem {...option} index={i} />)}
           </div>
         </div>
 
@@ -151,19 +136,20 @@ const DEFAULT_EXAM: ExamType = 'PTE';
                 type="button"
                 aria-expanded="false"
                 aria-haspopup="true"
-                class="flex items-center gap-1.5 hover:text-foreground transition-colors py-1 text-xs xl:text-sm"
+                class="flex items-center gap-1.5 hover:text-foreground aria-expanded:text-foreground transition-colors py-1 text-xs xl:text-sm"
                 data-products-trigger
               >
                 <span>Institute Software</span>
                 <Icon name="lucide:chevron-down" class="w-3.5 h-3.5 transition-transform" data-products-chevron />
               </button>
               <div
-                class="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[22rem] rounded-2xl bg-card border border-border p-2 shadow-xl z-50 hidden"
+                class="menu-panel absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[22rem] rounded-2xl bg-card border border-border p-2 shadow-xl z-50"
                 data-products-panel
               >
-                <span class="block px-3 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">For consultancies</span>
-                {INSTITUTE_LINKS.map(({ href, label, text, icon }) => (
-                  <a href={href} class="group flex items-center gap-3 p-3 rounded-xl transition-colors hover:bg-primary/5">
+                <span class="menu-glow" data-menu-glow></span>
+                <span class="block px-3 pt-2 pb-1.5 text-xs font-semibold text-muted-foreground">For consultancies</span>
+                {INSTITUTE_LINKS.map(({ href, label, text, icon }, i) => (
+                  <a href={href} class="menu-item group relative flex items-center gap-3 p-3 rounded-xl" style={`--i:${i}`}>
                     <span class="w-10 h-10 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                       <Icon name={icon} class="w-5 h-5" />
                     </span>
@@ -248,26 +234,14 @@ const DEFAULT_EXAM: ExamType = 'PTE';
 
     {/* Mobile menu */}
     <nav
-      class="lg:hidden border-t border-border px-4 py-3 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200 hidden"
+      class="lg:hidden border-t border-border px-4 py-3 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200 max-h-[calc(100dvh-6rem)] overflow-y-auto hidden"
       data-mobile-menu
     >
       <span class="block px-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
         Select Exam
       </span>
       {
-        EXAM_OPTIONS.map(({ exam, label, target, targetClass, href }) => (
-          <a
-            href={href}
-            data-exam-option={exam}
-            class:list={[
-              'w-full p-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition-colors hover:bg-accent hover:text-accent-foreground',
-              exam === DEFAULT_EXAM && 'bg-accent text-accent-foreground',
-            ]}
-          >
-            <span>{label}</span>
-            <span class={`text-[10px] px-1.5 py-0.5 rounded font-mono ${targetClass}`}>{target}</span>
-          </a>
-        ))
+        EXAM_OPTIONS.map(option => <ExamMenuItem {...option} />)
       }
 
       {
@@ -390,17 +364,83 @@ const DEFAULT_EXAM: ExamType = 'PTE';
     transition: none;
   }
 
+  /* Dropdowns grow out of their trigger and the rows follow one by one. `scale` and
+     `translate` are separate from the transform that centres the institute panel. */
+  .menu-panel {
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -8px;
+    transform-origin: 20% 0;
+    transition:
+      opacity 0.16s ease-in,
+      scale 0.16s ease-in,
+      translate 0.16s ease-in,
+      visibility 0s 0.16s;
+  }
+
+  .menu-panel[data-open] {
+    visibility: visible;
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.2s ease-out,
+      scale 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .menu-panel[data-open] :global(.menu-item) {
+    animation: menu-item-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) calc(40ms + var(--i) * 35ms) both;
+  }
+
+  @keyframes menu-item-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+
+  /* One highlight that slides to the row under the pointer or focus. */
+  .menu-glow {
+    position: absolute;
+    top: 0;
+    left: 0.5rem;
+    right: 0.5rem;
+    border-radius: 0.75rem;
+    background: hsl(var(--foreground) / 0.06);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+
+  .menu-glow[data-on] {
+    opacity: 1;
+    transition:
+      translate 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.15s;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .bar-pill,
     .bar-row,
-    .bar-logo {
+    .bar-logo,
+    .menu-panel,
+    .menu-panel[data-open],
+    .menu-glow,
+    .menu-glow[data-on] {
       transition: none;
+    }
+
+    .menu-panel[data-open] :global(.menu-item) {
+      animation: none;
     }
   }
 </style>
 
 <script>
-  import { getActiveExam, setActiveExam, onExamChange, type ExamType } from '@/scripts/exam-state';
+  import { setActiveExam, type ExamType } from '@/scripts/exam-state';
   import { bindSectionLinks, scrollToSection } from '@/scripts/scroll-to';
 
   const nav = document.querySelector<HTMLElement>('[data-nav]')!;
@@ -430,7 +470,7 @@ const DEFAULT_EXAM: ExamType = 'PTE';
   }));
 
   function setMenuOpen(m: (typeof menus)[number], open: boolean) {
-    m.panel.classList.toggle('hidden', !open);
+    m.panel.toggleAttribute('data-open', open);
     m.trigger.setAttribute('aria-expanded', String(open));
     m.chevron.classList.toggle('rotate-180', open);
     m.chevron.classList.toggle('text-primary', open);
@@ -443,10 +483,28 @@ const DEFAULT_EXAM: ExamType = 'PTE';
   // One dropdown open at a time.
   menus.forEach(m =>
     m.trigger.addEventListener('click', () => {
-      const open = m.panel.classList.contains('hidden');
+      const open = !m.panel.hasAttribute('data-open');
       menus.forEach(other => setMenuOpen(other, other === m && open));
     }),
   );
+
+  // The highlight fades in on the first row and slides between rows after that.
+  menus.forEach(({ panel }) => {
+    const glow = panel.querySelector<HTMLElement>('[data-menu-glow]')!;
+    const moveTo = (event: Event) => {
+      const row = (event.target as HTMLElement).closest<HTMLElement>('.menu-item');
+      if (!row) return;
+      glow.style.translate = `0 ${row.offsetTop}px`;
+      glow.style.height = `${row.offsetHeight}px`;
+      void glow.offsetHeight; // Place it before the sliding transition turns on.
+      glow.toggleAttribute('data-on', true);
+    };
+    const leave = () => glow.removeAttribute('data-on');
+    panel.addEventListener('mouseover', moveTo);
+    panel.addEventListener('focusin', moveTo);
+    panel.addEventListener('mouseleave', leave);
+    panel.addEventListener('focusout', leave);
+  });
 
   // Close on outside click or Escape, the same way the dropdown behaved in the app.
   document.addEventListener('mousedown', event => {
@@ -481,14 +539,6 @@ const DEFAULT_EXAM: ExamType = 'PTE';
   // --- Exam selection -------------------------------------------------------
   const examOptions = nav.querySelectorAll<HTMLAnchorElement>('[data-exam-option]');
 
-  function paintActiveExam(active: ExamType) {
-    examOptions.forEach(option => {
-      const isActive = option.dataset.examOption === active;
-      option.classList.toggle('bg-accent', isActive);
-      option.classList.toggle('text-accent-foreground', isActive);
-    });
-  }
-
   examOptions.forEach(option => {
     option.addEventListener('click', event => {
       setActiveExam(option.dataset.examOption as ExamType);
@@ -504,9 +554,6 @@ const DEFAULT_EXAM: ExamType = 'PTE';
       scrollToSection('products');
     });
   });
-
-  onExamChange(paintActiveExam);
-  paintActiveExam(getActiveExam());
 
   // --- In-page links --------------------------------------------------------
   // The exam options are anchors too, but they have their own handler above.

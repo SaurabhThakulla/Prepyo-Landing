@@ -1,0 +1,50 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { ExamType } from '@/consts';
+
+/** One exam in the nav: the desktop dropdown and the phone menu both use it. */
+export interface Props {
+  /** Absent on India's exams, which never touch the stored exam choice. */
+  exam?: ExamType;
+  label: string;
+  text: string;
+  /** What the tile shows: the language the exam is in. */
+  mark: string;
+  markClass: string;
+  tag?: string;
+  href: string;
+  /** Place in the list, for the staggered entrance. */
+  index?: number;
+}
+
+const { exam, label, text, mark, markClass, tag, href, index = 0 } = Astro.props;
+---
+
+<a
+  href={href}
+  data-exam-option={exam}
+  aria-current={Astro.url.pathname === href ? 'page' : undefined}
+  class="menu-item group relative flex items-center gap-3 rounded-xl p-2.5 aria-[current=page]:bg-primary/10"
+  style={`--i:${index}`}
+>
+  <span
+    class:list={[
+      'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition duration-200 group-hover:scale-105 group-hover:text-white group-focus-visible:text-white',
+      markClass,
+    ]}
+    aria-hidden="true"
+  >
+    {mark}
+  </span>
+  <span class="min-w-0 flex-1">
+    <span class="flex items-center gap-2 text-sm font-bold text-foreground">
+      {label}
+      {tag && <span class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">{tag}</span>}
+    </span>
+    <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{text}</span>
+  </span>
+  <Icon
+    name="lucide:arrow-right"
+    class="h-4 w-4 shrink-0 -translate-x-2 text-primary opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+  />
+</a>
