@@ -660,7 +660,7 @@ export const FRENCH_PAGE: ExamPage = {
     {
       question: 'How do I pay for the French plans?',
       answer:
-        'By card, PayPal, Apple Pay or Google Pay, in US dollars. Each plan is a single payment and never renews on its own.',
+        'By card, PayPal, Apple Pay or Google Pay, in Canadian dollars. Plans renew automatically every month or year, and you can cancel anytime.',
     },
     {
       question: 'Is Prepyo’s result an official score?',

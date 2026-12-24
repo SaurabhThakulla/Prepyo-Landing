@@ -47,7 +47,7 @@ export const GET: APIRoute = async ({ site }) => {
   const body = [
     '# Prepyo',
     '',
-    `> Prepyo is an online test-preparation platform for learners in Nepal, covering ${exams}. It offers full-length mock exams and task-by-task practice with instant AI feedback, scored against the criteria the test owners publish. Payments are in Nepali rupees via eSewa, Khalti and Fonepay; the TCF and TEF plans are in US dollars, by card or PayPal.`,
+    `> Prepyo is an online test-preparation platform for learners in Nepal, covering ${exams}. It offers full-length mock exams and task-by-task practice with instant AI feedback, scored against the criteria the test owners publish. Payments are in Nepali rupees via eSewa, Khalti and Fonepay; the TCF and TEF plans are in Canadian dollars, by card or PayPal, and renew automatically until cancelled.`,
     '',
     `Prepyo is independent: it is not affiliated with ${KOREAN_LIVE ? 'Pearson, IDP, the British Council, Cambridge, France Éducation international, CCI Paris Île-de-France or HRD Korea' : 'Pearson, IDP, the British Council, Cambridge, France Éducation international or CCI Paris Île-de-France'}, and its scores are estimates for practice, not official results.`,
     '',

@@ -143,9 +143,9 @@ export const CDS_PLANS: ExactPricingPlan[] = [
 ];
 
 /**
- * TCF and TEF Canada plans, priced in US dollars and paid through Paddle (the
+ * TCF and TEF Canada plans, priced in Canadian dollars and paid through Paddle (the
  * field, like the backend column, is called priceNPR). Must agree with the `plans`
- * rows (000344, 000355) and the app's cards (buildSubscriptionCards, FRENCH).
+ * rows (000344, 000360) and the app's cards (buildSubscriptionCards, FRENCH).
  */
 export const FRENCH_PLANS: ExactPricingPlan[] = [
   {
@@ -169,7 +169,8 @@ export const FRENCH_PLANS: ExactPricingPlan[] = [
     name: "French Monthly",
     exams: "TCF Canada and TEF Canada",
     priceNPR: 18,
-    subtitle: "One-time · 30 days, nothing renews",
+    period: "/ month",
+    subtitle: "Renews automatically every month. Cancel anytime.",
     popular: true,
     badge: "Most popular",
     cta: "Get French Monthly",
@@ -185,9 +186,9 @@ export const FRENCH_PLANS: ExactPricingPlan[] = [
     id: "french_annual",
     name: "French 1-Year Pass",
     exams: "A year to reach your NCLC target",
-    priceNPR: 100,
+    priceNPR: 99,
     period: "/ year",
-    subtitle: "One-time · 365 days, nothing renews",
+    subtitle: "Renews automatically every year. Cancel anytime.",
     popular: false,
     badge: "Best value",
     cta: "Get the 1-Year Pass",

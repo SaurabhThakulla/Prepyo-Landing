@@ -28,7 +28,7 @@ interface Props {
   shotAlt?: string;
   /**
    * 'in' (the /in/ page, UPSC CDS and NCC): a battlefield in place of the mountains, prices in rupees.
-   * 'ca' (the TCF & TEF Canada page): Canada in place of the mountains, prices in US dollars.
+   * 'ca' (the TCF & TEF Canada page): Canada in place of the mountains, prices in Canadian dollars.
    */
   region?: 'np' | 'in' | 'ca';
 }
@@ -51,7 +51,7 @@ const {
 const PRICE_LINE = {
   np: `Paid plans start at NPR ${fromPrice}, paid with eSewa or Khalti.`,
   in: `Paid plans start at ₹${fromPrice}.`,
-  ca: `Paid plans start at USD ${fromPrice}, paid by card or PayPal.`,
+  ca: `Paid plans start at CAD ${fromPrice}, paid by card or PayPal.`,
 };
 
 ---
