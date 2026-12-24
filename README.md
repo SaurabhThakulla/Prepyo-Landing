@@ -1,6 +1,6 @@
 # Prepyo Landing
 
-The public marketing site for [Prepyo](https://prepyo.online) — Nepal's AI-powered PTE Academic and IELTS preparation platform.
+The public marketing site for [Prepyo](https://prepyo.online) — an AI-powered exam preparation platform (PTE, IELTS, JLPT, EPS-TOPIK, TCF/TEF and more).
 
 It was split out of the Next.js app (`prepyo-app`) so the pages a first-time
 visitor sees are plain static HTML, with no React bundle, no auth context and no
@@ -37,32 +37,18 @@ Copy `.env.example` to `.env` and adjust:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `PUBLIC_APP_URL` | `https://dashboard.prepyo.online` | Where the Next.js app lives. Every sign-up / login / dashboard link is an absolute URL into it. |
-| `PUBLIC_API_BASE_URL` | `https://dashboard.prepyo.online/api/v1` | The API, via the app's proxy. Used for the single public request this site makes. |
+| `PUBLIC_APP_URL` | `https://dashboard.prepyo.online` | Where the web app lives. Every sign-up / login / dashboard link is an absolute URL into it. |
 | `PUBLIC_SITE_URL` | Vercel's deploy URL, else `https://www.prepyo.online` | Origin used for canonical and Open Graph URLs. |
 | `PUBLIC_BASE_PATH` | `/` | Sub-path the site is served from. Only GitHub Pages needs this changed. |
 
 All are `PUBLIC_` prefixed because they are inlined into the built output.
 Nothing secret belongs in any of them.
 
-### The pricing section needs CORS
+### Prices
 
-Pricing is fetched from `GET /subscriptions/plans` at runtime rather than
-hardcoded, so a visitor never sees a price that checkout will not honour. That
-request is cross-origin, so this site's origin has to be in the backend's
-`ALLOWED_ORIGINS` list:
-
-```bash
-ALLOWED_ORIGINS=https://dashboard.prepyo.online,https://prepyo.online,http://localhost:3000,http://localhost:4321
-```
-
-If the request fails, the pricing section and the nav links pointing at it
-remove themselves rather than showing a stale number.
-
-**This is not live yet.** `https://dashboard.prepyo.online/api/v1/*` currently
-returns 404 (`DNS_HOSTNAME_RESOLVED_PRIVATE`) because the app's `BACKEND_URL`
-still points at `localhost:8080`, which Vercel will not proxy to. Pointing that
-at the deployed Go service turns the pricing section on with no change here.
+Prices are written in this repo (`src/data/`), not fetched from the API: when a plan
+price changes in the app, change it here too. The only request to the API is the
+institute contact form (`InstituteSoftware.astro`, `POST /api/v1/contact`).
 
 ## Structure
 
@@ -77,9 +63,9 @@ src/
     ExamsSection.astro       #products
     FeaturesSection.astro    #features
     HowItWorksSection.astro  #how-it-works
-    PricingSection.astro     #pricing, the one section that calls the API
+    SubscriptionSection.astro prices, from src/data/pricing.ts
     TrustBadges.astro
-    InstitutionsSection.astro #institutions
+    InstituteSoftware.astro  the consultancy pages, with the contact form
     FAQSection.astro         #faq, accordion
     Button.astro             the app's button styles as an Astro component
     SectionHeading.astro     the eyebrow + title + description block
@@ -134,8 +120,5 @@ goes through `asset()` in `src/consts.ts`. In-page links are bare `#section`
 fragments so they do not care about the base at all, which is what lets the same
 source deploy to both a sub-path and a root domain.
 
-To point the deployed site at a real app and API, set repository variables
-(Settings → Secrets and variables → Actions → Variables) named `PUBLIC_APP_URL`
-and `PUBLIC_API_BASE_URL`. Until `PUBLIC_API_BASE_URL` is a reachable HTTPS API
-that allows the Pages origin, the pricing section and its nav links remove
-themselves.
+To point the deployed site at another app, set a repository variable
+(Settings → Secrets and variables → Actions → Variables) named `PUBLIC_APP_URL`.
