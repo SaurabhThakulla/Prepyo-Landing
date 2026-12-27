@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import { asset } from '@/consts';
+import { EXAM_PAGES } from '@/data/exam-pages';
+
+/**
+ * Links between blog posts and exam pages: every guide for the exam on an exam
+ * page, or with `current` (a post's id) the next three and the exam's own page.
+ */
+interface Props {
+  /** An exam page's name or a post's `exam`: "PTE Academic", "PTE & IELTS". */
+  exam: string;
+  current?: string;
+}
+
+const { exam, current } = Astro.props;
+
+const all = (await getCollection('blog'))
+  .filter(post => post.data.exam.split(' & ').some(name => exam.includes(name)))
+  .sort((a, b) => a.id.localeCompare(b.id));
+// The three after this post, wrapping round, so every post gets linked from others.
+const at = all.findIndex(post => post.id === current);
+const posts = current ? [...all.slice(at + 1), ...all.slice(0, at)].slice(0, 3) : all;
+const pages = current ? EXAM_PAGES.filter(page => exam.split(' & ').some(name => page.name.includes(name))) : [];
+const links = [
+  ...pages.map(page => ({ href: asset(page.slug), label: `${page.name} preparation: test format, practice and plans` })),
+  ...posts.map(post => ({ href: asset(`/blog/${post.id}/`), label: post.data.title })),
+];
+---
+
+{links.length > 0 && (
+  <section id={current ? undefined : 'blog'} class="scroll-mt-16 py-10 sm:py-14 border-t border-border">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+      <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">{current ? 'Read next' : `${exam} guides`}</h2>
+      {!current && <a href={asset('/blog/')} class="text-sm font-bold text-primary hover:underline">All articles</a>}
+    </div>
+    <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+      {links.map(({ href, label }) => (
+        <li>
+          <a href={href} class="block h-full rounded-2xl border border-border bg-card p-4 text-sm font-semibold text-foreground hover:border-primary/40 hover:text-primary transition-colors">{label}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

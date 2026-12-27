@@ -4,8 +4,7 @@ import { asset } from '@/consts';
 /**
  * robots.txt is generated rather than dropped in `public/` because the one line
  * that matters — the sitemap URL — has to be absolute, and the origin differs
- * per deploy (production domain, Vercel preview, GitHub Pages sub-path).
- * A hand-written file would point previews at production.
+ * between the production domain and a GitHub Pages sub-path.
  */
 export const GET: APIRoute = ({ site }) => {
   const origin = site ?? new URL('https://www.prepyo.online');

@@ -1,12 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
 
-interface Props {
-  mode?: 'home' | 'pte' | 'ielts';
-}
-
-const { mode = 'home' } = Astro.props;
-
 interface SolutionItem {
   iconBg: string;
   iconColor: string;
@@ -54,24 +48,18 @@ const CHART_SCORES = {
 };
 ---
 
-<section id="details-chart" class="py-14 sm:py-20 border-t border-border" data-details-chart data-mode={mode}>
+<section id="details-chart" class="py-14 sm:py-20 border-t border-border" data-details-chart>
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
     {/* Main Section Header */}
     <div class="text-center mb-8 sm:mb-12 space-y-2">
-      {
-        mode !== 'home' && (
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">Diagnostic Visualizer</span>
-        )
-      }
       <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground tracking-tight text-balance">
-        See where you gain and lose marks in {mode === 'pte' ? 'PTE' : mode === 'ielts' ? 'IELTS' : 'PTE and IELTS'}
+        See where you gain and lose marks in PTE and IELTS
       </h2>
       <p class="text-sm text-muted-foreground max-w-xl mx-auto">
         Multi-skill radar analysis that pinpoints exactly where you gain and lose marks across all 4 communicative skills.
       </p>
 
       {/* Home Mode Toggle: Switch between PTE & IELTS (also auto cross-fades) */}
-      {mode === 'home' && (
         <div class="pt-3 flex items-center justify-center">
           <div class="inline-flex items-center p-1 rounded-full bg-muted/80 border border-border text-xs font-bold shadow-inner">
             <button
@@ -90,7 +78,6 @@ const CHART_SCORES = {
             </button>
           </div>
         </div>
-      )}
     </div>
 
     {/* 2-Column Layout */}
@@ -135,7 +122,7 @@ const CHART_SCORES = {
         <div
           class:list={[
             "w-full flex flex-col items-center transition-all duration-700 ease-in-out",
-            mode === 'ielts' ? "hidden opacity-0 pointer-events-none" : "block opacity-100",
+            "block opacity-100",
           ]}
           data-chart-view="pte"
         >
@@ -279,7 +266,7 @@ const CHART_SCORES = {
         <div
           class:list={[
             "w-full flex flex-col items-center transition-all duration-700 ease-in-out",
-            mode === 'pte' ? "hidden opacity-0 pointer-events-none" : (mode === 'ielts' ? "block opacity-100" : "hidden opacity-0 pointer-events-none absolute inset-x-0 top-0"),
+            "hidden opacity-0 pointer-events-none absolute inset-x-0 top-0",
           ]}
           data-chart-view="ielts"
         >
@@ -426,9 +413,6 @@ const CHART_SCORES = {
   function setupDetailsChart() {
     const section = document.querySelector('[data-details-chart]');
     if (!section) return;
-
-    const mode = section.getAttribute('data-mode');
-    if (mode !== 'home') return;
 
     const pteView = section.querySelector('[data-chart-view="pte"]');
     const ieltsView = section.querySelector('[data-chart-view="ielts"]');

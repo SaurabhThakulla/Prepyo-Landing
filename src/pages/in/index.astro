@@ -2,9 +2,11 @@
 import Layout from '@/layouts/Layout.astro';
 import Hero from '@/components/Hero.astro';
 import IndiaHome from '@/components/IndiaHome.astro';
+import FAQSection from '@/components/FAQSection.astro';
 import SubscriptionSection from '@/components/SubscriptionSection.astro';
 import { CDS_PLANS, NCC_PLANS } from '@/data/pricing';
-import { organization, webPage, website } from '@/lib/schema';
+import { INDIA_FAQS } from '@/data/faq';
+import { faqPage, organization, softwareApplication, webPage, website } from '@/lib/schema';
 import { BASE_PATH, homeAlternates } from '@/consts';
 
 /**
@@ -16,18 +18,20 @@ const origin = Astro.site ?? new URL(Astro.url.origin);
 const site = new URL(BASE_PATH, origin);
 const url = new URL(Astro.url.pathname, origin);
 
-const title = 'Prepyo — UPSC CDS & NCC Practice and Mock Tests';
+const title = 'UPSC CDS & NCC Mock Tests and Practice | Prepyo';
 const description =
-  'Prepare for UPSC CDS and NCC B and C certificate exams: full timed CDS papers in English, GK and Maths with UPSC negative marking, answer keys, and plans from ₹119.';
+  'UPSC CDS and NCC B and C certificate mock tests: timed CDS papers in English, GK and Maths with negative marking, answer keys, and plans from ₹119.';
 
 // Bump when the page's content is reviewed — it is the freshness date search
 // and answer engines read.
-const UPDATED = '2026-12-09';
+const UPDATED = '2026-12-27';
 
 const schema = [
   organization(site),
   website(site),
   webPage(site, url, { name: title, description, dateModified: UPDATED, hasBreadcrumbs: false }),
+  softwareApplication(site, url, [...CDS_PLANS, ...NCC_PLANS], 'INR'),
+  faqPage(url, INDIA_FAQS),
 ];
 
 const cheapestPaid = Math.min(...[...CDS_PLANS, ...NCC_PLANS].filter(plan => plan.priceNPR > 0).map(plan => plan.priceNPR));
@@ -60,4 +64,7 @@ const cheapestPaid = Math.min(...[...CDS_PLANS, ...NCC_PLANS].filter(plan => pla
     lead="Start free. Pay once with any UPI app for a month, or once for your whole 'B' to 'C' journey. Nothing renews."
     class="!border-t-0 !pt-0"
   />
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <FAQSection faqs={INDIA_FAQS} title="UPSC CDS and NCC questions" />
+  </div>
 </Layout>

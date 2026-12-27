@@ -41,8 +41,9 @@ const sectionHref = (id: string) => (isHome ? `#${id}` : india ? `${HOME}#${id}`
 const PAGE_LINKS = india
   ? []
   : [
-      { href: asset('/blog/'), label: 'Blog' },
-      { href: asset('/careers/'), label: 'Careers' },
+      // Exam pages with guides of their own show those instead (see bindSectionLinks).
+      { href: asset('/blog/'), label: 'Blog', section: 'blog' },
+      { href: asset('/careers/'), label: 'Careers', section: undefined },
     ];
 
 // India's two exams share one section; without `exam` they are plain scroll
@@ -174,8 +175,8 @@ const INSTITUTE_LINKS = india
         }
 
         {
-          PAGE_LINKS.map(({ href, label }) => (
-            <a href={href} class="hover:text-foreground transition-colors text-xs xl:text-sm">
+          PAGE_LINKS.map(({ href, label, section }) => (
+            <a href={href} data-section={section} class="hover:text-foreground transition-colors text-xs xl:text-sm">
               {label}
             </a>
           ))
@@ -277,9 +278,10 @@ const INSTITUTE_LINKS = india
           ))
         }
         {
-          PAGE_LINKS.map(({ href, label }) => (
+          PAGE_LINKS.map(({ href, label, section }) => (
             <a
               href={href}
+              data-section={section}
               class="block p-2.5 rounded-xl text-xs font-bold text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
             >
               {label}

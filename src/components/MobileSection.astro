@@ -1,300 +1,306 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { asset } from '@/consts';
+import Sketch from '@/components/Sketch.astro';
+import { asset, SHOT_THEMES } from '@/consts';
 
 /**
- * Prepyo on a phone: a tilted handset showing the app's home screen, with two
- * points either side of it.
- *
- * Full-bleed like the hero, because the turned handset needs more room than
- * the page's reading-width container leaves the columns beside it.
+ * Prepyo on a phone: the app's home screen for each exam in turn, in front of the
+ * place that exam is for, in that exam's colour. The visitor can also pick one.
  *
  * It took the place of the exam cards and keeps their `products` id, which the
  * footer's "Exams" link and the nav's exam menu still scroll to.
  */
 
-const HEADLINE = 'Your exam prep, in your pocket.';
+// Each exam's own points: the JLPT has no speaking or writing, and no AI coach (see data/pricing.ts).
+const FEATURES = {
+  IELTS: [
+    { icon: 'lucide:layout-grid', title: 'All four skills', body: 'Speaking, writing, reading and listening, each with its own question bank.' },
+    { icon: 'lucide:timer', title: 'Full mock tests', body: 'Real exam timing and question order, with a band estimate for each skill.' },
+    { icon: 'lucide:book-marked', title: 'A mistake bank', body: 'Every question you miss is saved, ready to try again.' },
+    { icon: 'lucide:sparkles', title: 'Danfe, your AI coach', body: 'Stuck on a task? Ask for a template, a tip or an explanation.' },
+  ],
+  PTE: [
+    { icon: 'lucide:layout-grid', title: 'All 22 task types', body: 'From Read Aloud to Write from Dictation, each with its own practice.' },
+    { icon: 'lucide:mic', title: 'Every word you say, scored', body: 'See which words pulled your speaking score down, and where you paused.' },
+    { icon: 'lucide:timer', title: 'Full mock tests', body: 'The whole test in order and against the clock, with a score for each section.' },
+    { icon: 'lucide:sparkles', title: 'Danfe, your AI coach', body: 'Stuck on a task? Ask for a template, a tip or an explanation.' },
+  ],
+  JAPANESE: [
+    { icon: 'lucide:layout-grid', title: 'All 14 N5 question types', body: 'Vocabulary, grammar, reading and listening, just as the test has them.' },
+    { icon: 'lucide:headphones', title: 'Japanese audio', body: 'Train your ear on spoken Japanese, not on a transcript.' },
+    { icon: 'lucide:timer', title: 'N5 and N4 mock tests', body: 'Sit the full test on your phone, against the clock.' },
+    { icon: 'lucide:languages', title: 'Help in English', body: 'On Premium, see any practice question and its choices in English.' },
+  ],
+  FRENCH: [
+    { icon: 'lucide:gauge', title: 'A free level check', body: 'Your level from A1 to C2 in each skill, with an NCLC estimate.' },
+    { icon: 'lucide:layers', title: 'Beginner to advanced', body: 'Lessons, grammar and practice set for your own level.' },
+    { icon: 'lucide:pen-line', title: 'Writing and speaking marked', body: 'Every answer comes back with marks and the reasons for them.' },
+    { icon: 'lucide:timer', title: 'Full TCF and TEF mocks', body: 'The real order, question count and timing of the test you chose.' },
+  ],
+};
 
-// Order is left column then right column; `delay` staggers each one's entrance.
-const LEFT = [
-  {
-    icon: 'lucide:layout-grid',
-    title: 'All four skills',
-    body: 'Speaking, writing, reading and listening, each with its own question bank.',
-    delay: 100,
-  },
-  {
-    icon: 'lucide:timer',
-    title: 'Full mock tests',
-    body: 'Real exam timing and question order. Scored when you finish.',
-    delay: 200,
-  },
-];
+// `exam` picks the colour (global.css) and the points, `shot` the capture `app-phone-<shot>.webp`, `place` the sketch.
+const EXAMS = [
+  { exam: 'IELTS', shot: 'ielts', place: 'uk', label: 'IELTS', href: '/ielts-academic-preparation/' },
+  { exam: 'PTE', shot: 'pte', place: 'au', label: 'PTE', href: '/pte-academic-preparation/' },
+  { exam: 'JAPANESE', shot: 'jlpt', place: 'jp', label: 'JLPT', href: '/jlpt-preparation/' },
+  { exam: 'FRENCH', shot: 'tcf', place: 'ca', label: 'TCF Canada', href: '/tcf-tef-canada-preparation/' },
+] as const;
 
-const RIGHT = [
-  {
-    icon: 'lucide:book-marked',
-    title: 'A mistake bank',
-    body: 'Every question you miss is saved, ready to try again.',
-    delay: 150,
-  },
-  {
-    icon: 'lucide:sparkles',
-    title: 'Danfe, your AI coach',
-    body: 'Stuck on a task? Ask for a template, a tip or an explanation.',
-    delay: 250,
-  },
-];
-
-// The capture is 780x1688, the shape of the phone's screen.
-const SHOT = { width: 780, height: 1688 };
-
-// How many slices the handset's metal edge is built from; more is smoother.
-const EDGE_SLICES = 12;
+const on = (index: number) => (index === 0 ? '' : undefined);
 ---
 
-{/* Runs before the section is parsed, so the hidden starting state of the
-    entrance animations only ever applies when a script is there to undo it. */}
-<script is:inline>
-  document.documentElement.classList.add('js');
-</script>
+<section id="products" class="pocket" aria-labelledby="mobile-heading" data-pocket>
+  {EXAMS.map(({ exam, place }, index) => (
+    <div class="exam pocket-scene" data-exam={exam} data-on={on(index)} data-layer={index} aria-hidden="true">
+      <Sketch place={place} class="pocket-sketch" loading="lazy" />
+    </div>
+  ))}
 
-{/* Extra room on top: the laptop's shadow above reaches down into this
-    section, and the headline needs to clear it. */}
-<section id="products" class="pt-24 pb-14 sm:pt-32 sm:pb-20 lg:pt-44" aria-labelledby="mobile-heading" data-mobile>
-  <div class="mx-auto max-w-[84rem] px-5 sm:px-6 lg:px-10">
-    <div class="text-center">
-      <h2 id="mobile-heading" class="mobile-display font-display text-foreground" aria-label={HEADLINE} data-reveal-words>
-        {
-          HEADLINE.split(' ').map((word, index) => (
-            <span class="word" aria-hidden="true">
-              <span style={`--d:${index * 55}ms`}>{word}&nbsp;</span>
-            </span>
-          ))
-        }
-      </h2>
-      <p class="mobile-lead mx-auto mt-5 max-w-[30ch] text-balance text-muted-foreground sm:max-w-[44ch]" style="--d:150ms" data-reveal>
+  <div class="relative grid items-center gap-x-10 gap-y-12 px-[clamp(1.25rem,5vw,7rem)] pb-16 pt-28 sm:pb-24 sm:pt-36 lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:pt-44">
+    <div class="lg:row-start-2">
+      <h2 id="mobile-heading" class="pocket-title font-display text-foreground">Your exam prep, in your pocket.</h2>
+      <p class="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted-foreground xl:text-xl xl:leading-relaxed">
         Prepyo works on your phone as well as your laptop, so practice fits wherever you have ten minutes.
       </p>
-    </div>
 
-    <div class="mt-12 grid items-center gap-12 md:mt-20 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8 xl:gap-14">
-      <ul class="order-2 grid list-none gap-10 lg:order-1 lg:justify-items-end lg:gap-24">
-        {
-          LEFT.map(({ icon, title, body, delay }) => (
-            <li class="flex items-start gap-4 lg:flex-row-reverse lg:text-right" style={`--d:${delay}ms`} data-reveal>
-              <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-card text-foreground ring-1 ring-border">
-                <Icon name={icon} class="h-6 w-6" />
-              </span>
-              <div>
-                <h3 class="font-display text-2xl font-bold leading-tight tracking-tight text-foreground xl:text-[1.75rem]">{title}</h3>
-                <p class="mt-2 max-w-[26ch] text-[1.0625rem] leading-normal text-muted-foreground lg:text-lg">{body}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-
-      <div class="phone-stage order-1 mx-auto lg:order-2" style="--y:48px" data-reveal>
-        <div class="phone">
-          <span class="phone-shadow" aria-hidden="true"></span>
-          {Array.from({ length: EDGE_SLICES }, (_, slice) => <span class="phone-edge" style={`--z:${slice + 1}`} aria-hidden="true" />)}
-          <div class="phone-face">
-            <img
-              src={asset('/images/app-phone-home.webp')}
-              alt="The Prepyo home screen on a phone: the exam countdown, questions practised in each skill, a speaking drill, the Danfe coach button and the tab bar."
-              width={SHOT.width}
-              height={SHOT.height}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </div>
+      <div class="mt-8 flex flex-wrap gap-2.5" role="group" aria-label="See the app for">
+        {EXAMS.map(({ exam, label }, index) => (
+          <button type="button" class="exam pocket-pick" data-exam={exam} data-on={on(index)} data-pick={index} aria-pressed={index === 0 ? 'true' : 'false'}>{label}</button>
+        ))}
       </div>
 
-      <ul class="order-3 grid list-none gap-10 lg:gap-24">
-        {
-          RIGHT.map(({ icon, title, body, delay }) => (
-            <li class="flex items-start gap-4" style={`--d:${delay}ms`} data-reveal>
-              <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-card text-foreground ring-1 ring-border">
-                <Icon name={icon} class="h-6 w-6" />
-              </span>
-              <div>
-                <h3 class="font-display text-2xl font-bold leading-tight tracking-tight text-foreground xl:text-[1.75rem]">{title}</h3>
-                <p class="mt-2 max-w-[26ch] text-[1.0625rem] leading-normal text-muted-foreground lg:text-lg">{body}</p>
-              </div>
+    </div>
+
+    <div class="order-last grid lg:order-none lg:col-start-1 lg:row-start-3">
+      {EXAMS.map(({ exam }, index) => (
+        <ul class="exam pocket-points grid content-start gap-x-10 gap-y-8 sm:grid-cols-2 xl:gap-y-10" data-exam={exam} data-on={on(index)} data-layer={index}>
+          {FEATURES[exam].map(({ icon, title, body }) => (
+            <li>
+              <Icon name={icon} class="h-7 w-7 text-primary" />
+              <h3 class="mt-3 font-display text-xl font-bold leading-tight tracking-tight text-foreground xl:text-2xl">{title}</h3>
+              <p class="mt-1.5 max-w-[36ch] text-base leading-relaxed text-foreground/75 xl:text-lg xl:leading-relaxed">{body}</p>
             </li>
-          ))
-        }
-      </ul>
+          ))}
+        </ul>
+      ))}
+    </div>
+
+    <div class="flex flex-col items-center gap-7 lg:col-start-2 lg:row-span-4 lg:row-start-1" data-pocket-stage>
+      <div class="handset pocket-phone">
+        <div class="grid">
+          {EXAMS.map(({ shot, label }, index) => (
+            <div class="pocket-screen" data-on={on(index)} data-layer={index} aria-hidden={index === 0 ? undefined : 'true'}>
+              {SHOT_THEMES.map(theme => (
+                <img
+                  src={asset(`/images/app-phone-${shot}${theme.suffix}.webp`)}
+                  alt={`The Prepyo home screen on a phone for ${label}: the exam countdown and today’s vocabulary.`}
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                  decoding="async"
+                  class={theme.class}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="grid">
+        {EXAMS.map(({ exam, label, href }, index) => (
+          <a href={asset(href)} class="exam pocket-link" data-exam={exam} data-on={on(index)} data-layer={index}>
+            See {label} preparation
+            <Icon name="lucide:arrow-right" class="h-4 w-4" />
+          </a>
+        ))}
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .mobile-display {
-    font-size: clamp(2rem, 5vw, 3.75rem);
-    font-weight: 800;
-    line-height: 1.04;
-    letter-spacing: -0.035em;
-  }
-
-  .mobile-lead {
-    font-size: clamp(1.0625rem, 1.7vw, 1.375rem);
-    font-weight: 500;
-    line-height: 1.5;
-    letter-spacing: -0.012em;
-  }
-
-  /* ----- Entrances --------------------------------------------------------
-     Each block fades up when it scrolls into view; the headline's words rise
-     out from behind their own baseline instead. The hidden state hangs off
-     `html.js`, so without scripts everything is simply there. */
-
-  .word {
-    display: inline-flex;
-    overflow: hidden;
-    /* Room for descenders, taken back so the line height is unchanged. */
-    margin-bottom: -0.16em;
-    padding-bottom: 0.16em;
-    vertical-align: bottom;
-  }
-
-  .word > span {
-    display: inline-block;
-  }
-
-  :global(html.js) [data-reveal] {
-    opacity: 0;
-    transform: translateY(var(--y, 24px));
-  }
-
-  :global(html.js) [data-reveal-words] .word > span {
-    transform: translateY(110%);
-  }
-
-  :global(html.js) [data-reveal],
-  :global(html.js) [data-reveal-words] .word > span {
-    transition:
-      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
-      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
-  }
-
-  :global(html.js) [data-reveal].is-in,
-  :global(html.js) [data-reveal-words].is-in .word > span {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* ----- Handset ------------------------------------------------------------
-     A flat face tipped back and turned in 3D. The metal edge is a stack of
-     copies of its outline stepping away behind it, which reads as a solid
-     side from this angle without needing a model. */
-
-  .phone-stage {
-    /* The handset's width; its corner radius, edge and clearance scale off it. */
-    --w: 12rem;
-    perspective: 1800px;
-    /* The turn swings the corners well outside the box, so the stage reserves
-       the room they need rather than letting them cross the columns. */
-    padding: 0 calc(var(--w) * 0.37) 2rem;
-  }
-
-  @media (min-width: 640px) {
-    .phone-stage {
-      --w: 14rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .phone-stage {
-      --w: 12.5rem;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .phone-stage {
-      --w: 16.5rem;
-    }
-  }
-
-  .phone {
-    --radius: calc(var(--w) * 0.168);
+  .pocket {
     position: relative;
-    width: var(--w);
-    aspect-ratio: 780 / 1688;
-    transform: rotateX(34deg) rotateY(-4deg) rotateZ(22deg);
-    transform-style: preserve-3d;
+    isolation: isolate;
+    overflow: hidden;
   }
 
-  .phone-face,
-  .phone-edge,
-  .phone-shadow {
+  .pocket-title {
+    font-size: clamp(2.25rem, 5vw, 5rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  /* The tint fades in at the top, where the hero's laptop casts its shadow. */
+  .pocket-scene {
     position: absolute;
     inset: 0;
-    border-radius: var(--radius);
+    z-index: -1;
+    background: linear-gradient(hsl(var(--primary) / 0.1), hsl(var(--primary) / 0.1)), hsl(var(--background));
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9rem);
+    mask-image: linear-gradient(to bottom, transparent, #000 9rem);
   }
 
-  .phone-face {
-    padding: calc(var(--w) * 0.032);
-    background: #0b0c10;
-    box-shadow:
-      inset 0 0 0 2px #d9dce2,
-      inset 0 0 0 3px #7c8088;
+  .pocket-scene[data-on] {
+    opacity: 1;
   }
 
-  .phone-face img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: calc(var(--radius) - var(--w) * 0.032);
-    object-fit: cover;
-    object-position: top;
+  /* The sketch stands on the phone's side and thins out towards the text. */
+  .pocket-scene :global(.pocket-sketch) {
+    left: 42%;
+    -webkit-mask-image: linear-gradient(to right, transparent 12%, #000 50%);
+    mask-image: linear-gradient(to right, transparent 12%, #000 50%);
   }
 
-  .phone-edge {
-    background: #c9ccd3;
-    transform: translateZ(calc(var(--z) * var(--w) * -0.005));
+  .pocket-pick {
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 1.5px solid hsl(var(--foreground) / 0.18);
+    border-radius: 999px;
+    background: hsl(var(--card));
+    font-weight: 700;
+    color: hsl(var(--foreground));
+    transition:
+      background-color 0.4s,
+      border-color 0.4s,
+      color 0.4s;
   }
 
-  /* The slices furthest back catch less light. */
-  .phone-edge:nth-of-type(n + 8) {
-    background: #a9adb5;
+  .pocket-pick:hover {
+    border-color: hsl(var(--primary));
   }
 
-  .phone-shadow {
-    background: rgb(11 27 58 / 0.34);
-    filter: blur(26px);
-    transform: translateZ(-90px) translate(-6%, 4%) scale(0.94);
+  .pocket-pick[data-on] {
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  .pocket-pick:focus-visible,
+  .pocket-link:focus-visible {
+    outline: 3px solid hsl(var(--primary));
+    outline-offset: 3px;
+  }
+
+  .pocket-phone {
+    width: clamp(16rem, 21vw, 22rem);
+  }
+
+  .pocket-screen,
+  .pocket-points,
+  .pocket-link {
+    grid-area: 1 / 1;
+  }
+
+  /* The new screen fades in over the last one, which stays solid underneath until it is covered. */
+  .pocket-screen {
+    opacity: 0;
+  }
+
+  .pocket-screen[data-was] {
+    opacity: 1;
+  }
+
+  .pocket-screen[data-on] {
+    z-index: 1;
+    opacity: 1;
+    transition: opacity 1.5s ease;
+  }
+
+  .pocket-link {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 1.75rem;
+    border-radius: 999px;
+    background: hsl(var(--primary));
+    font-weight: 700;
+    color: hsl(var(--primary-foreground));
+  }
+
+  .pocket-points,
+  .pocket-link {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.5s,
+      visibility 0s 0.5s;
+  }
+
+  .pocket-points[data-on],
+  .pocket-link[data-on] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.5s;
+  }
+
+  @media (max-width: 1023px) {
+    .pocket-scene :global(.pocket-sketch) {
+      /* Behind the phone only, clear of the text above and below it. */
+      inset: 26rem 0 auto;
+      height: 37rem;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35% 75%, transparent 97%);
+      mask-image: linear-gradient(to bottom, transparent, #000 35% 75%, transparent 97%);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(html.js) [data-reveal],
-    :global(html.js) [data-reveal-words] .word > span {
-      opacity: 1;
-      transform: none;
+    .pocket-scene,
+    .pocket-screen[data-on],
+    .pocket-points,
+    .pocket-points[data-on],
+    .pocket-link,
+    .pocket-link[data-on] {
       transition: none;
     }
   }
 </style>
 
 <script>
-  const section = document.querySelector<HTMLElement>('[data-mobile]');
+  const section = document.querySelector<HTMLElement>('[data-pocket]');
 
   if (section) {
-    // Each block reveals itself once, as it arrives, rather than the section
-    // revealing everything the moment its first pixel shows.
-    const observer = new IntersectionObserver(
-      entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add('is-in');
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: '0px 0px -12% 0px' },
-    );
+    const picks = [...section.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const layers = [...section.querySelectorAll<HTMLElement>('[data-layer]')];
+    let current = 0;
 
-    section.querySelectorAll('[data-reveal], [data-reveal-words]').forEach(element => observer.observe(element));
+    const show = (next: number) => {
+      if (next === current) return;
+      layers.forEach(layer => {
+        const index = Number(layer.dataset.layer);
+        layer.toggleAttribute('data-was', index === current);
+        layer.toggleAttribute('data-on', index === next);
+        if (layer.classList.contains('pocket-screen')) layer.setAttribute('aria-hidden', String(index !== next));
+      });
+      picks.forEach((pick, index) => {
+        pick.toggleAttribute('data-on', index === next);
+        pick.setAttribute('aria-pressed', String(index === next));
+      });
+      current = next;
+    };
+
+    // Each exam fades in for 1.5s and stays for 1.5s. It waits while the section is off
+    // screen or under the pointer, and stops for good once the visitor picks an exam.
+    let visible = false;
+    const timer = matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? undefined
+      : setInterval(() => {
+          if (visible && !document.hidden && !section.querySelector('[data-pocket-stage]:hover, :focus-visible')) show((current + 1) % picks.length);
+        }, 3000);
+
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.2 }).observe(section);
+
+    picks.forEach((pick, index) =>
+      pick.addEventListener('click', () => {
+        clearInterval(timer);
+        show(index);
+      }),
+    );
   }
 </script>

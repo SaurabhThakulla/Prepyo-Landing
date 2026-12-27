@@ -6,25 +6,27 @@ interface Props {
   /** Defaults to the landing page set; exam pages pass their own. */
   faqs?: Faq[];
   title?: string;
+  /** Fill the container, with the title beside the questions, instead of a centred column. */
+  wide?: boolean;
 }
 
-const { faqs = FAQS, title = 'Frequently asked questions' } = Astro.props;
+const { faqs = FAQS, title = 'Frequently asked questions', wide = false } = Astro.props;
 
 // The first answer is open on arrival so the section never reads as a wall of
 // closed rows.
 const DEFAULT_OPEN = 0;
 ---
 
-<section id="faq" class="py-14 sm:py-24 border-t border-border" data-faq>
+<section id="faq" class:list={['py-14 sm:py-24 border-t border-border', wide && 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16']} data-faq>
   {/* Matches SectionHeading's scale so the FAQ does not tower over every other
       section on the page. */}
-  <div class="text-center space-y-3 mb-10 sm:mb-14 max-w-3xl mx-auto">
-    <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground tracking-tight text-balance px-2">
+  <div class:list={['text-center space-y-3 mb-10 sm:mb-14 max-w-3xl mx-auto', wide && 'lg:sticky lg:top-28 lg:mx-0 lg:mb-0 lg:text-left']}>
+    <h2 class:list={['font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground tracking-tight text-balance', wide ? '2xl:text-6xl' : 'px-2']}>
       {title}
     </h2>
   </div>
 
-  <div class="max-w-4xl lg:max-w-5xl mx-auto space-y-3 sm:space-y-4">
+  <div class:list={['space-y-3 sm:space-y-4', !wide && 'max-w-4xl lg:max-w-5xl mx-auto']}>
     {
       faqs.map((faq, idx) => {
         const isOpen = idx === DEFAULT_OPEN;
@@ -54,7 +56,7 @@ const DEFAULT_OPEN = 0;
                 class:list={[
                   'w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 border transition-all duration-300',
                   isOpen
-                    ? 'bg-primary text-white border-primary rotate-180 shadow-md shadow-primary/30'
+                    ? 'bg-primary text-primary-foreground border-primary rotate-180 shadow-md shadow-primary/30'
                     : 'bg-muted text-muted-foreground border-border hover:text-foreground',
                 ]}
               >
@@ -86,7 +88,7 @@ const DEFAULT_OPEN = 0;
   // stay declared once in the markup.
   const OPEN_CARD = ['border-primary/50', 'bg-card', 'shadow-xl', 'shadow-primary/5', 'ring-1', 'ring-primary/20'];
   const CLOSED_CARD = ['border-border', 'bg-card/70', 'hover:bg-card', 'hover:border-border/80', 'hover:shadow-md'];
-  const OPEN_CHEVRON = ['bg-primary', 'text-white', 'border-primary', 'rotate-180', 'shadow-md', 'shadow-primary/30'];
+  const OPEN_CHEVRON = ['bg-primary', 'text-primary-foreground', 'border-primary', 'rotate-180', 'shadow-md', 'shadow-primary/30'];
   const CLOSED_CHEVRON = ['bg-muted', 'text-muted-foreground', 'border-border', 'hover:text-foreground'];
 
   function paint(item: HTMLElement, open: boolean) {

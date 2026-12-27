@@ -1,5 +1,5 @@
 ---
-title: 'EPS-TOPIK model questions (2026): sample reading and listening questions with answers'
+title: 'EPS-TOPIK model questions 2026, with answers'
 description: 'Original EPS-TOPIK model questions for each reading and listening question type, with answers, explanations in English and tips for Nepali learners.'
 published: '2026-10-08'
 updated: '2026-10-08'

@@ -111,6 +111,19 @@ const socialImage = new URL(asset(ogImage), canonical).href;
         document.documentElement.classList.add('dark');
       }
     </script>
+    {/* Pages are built with "Nepal" in every [data-country]; this puts in the visitor's own
+        country, from the cookie middleware.js sets. Crawlers get no cookie and read Nepal. */}
+    <script is:inline>
+      function fillCountry() {
+        const code = /(?:^|;\s*)prepyo-country=([A-Z]{2})(?:;|$)/.exec(document.cookie)?.[1];
+        if (!code || code === 'NP' || code === 'ZZ') return;
+        // short: "the UK" and "the US" rather than "the United States of America".
+        const name = new Intl.DisplayNames(['en'], { type: 'region', style: 'short', fallback: 'none' }).of(code)?.replace(/ SAR.*/, '');
+        if (!name) return;
+        const the = /^(US|GB|AE|NL|PH|MV|BS|GM|KM|SC|SB|MH|DO|CF|CD|CG)$/.test(code);
+        document.querySelectorAll('[data-country]').forEach(el => (el.textContent = (the ? 'the ' : '') + name));
+      }
+    </script>
   </head>
 
   <body
@@ -134,6 +147,7 @@ const socialImage = new URL(asset(ogImage), canonical).href;
       }
       <Footer region={region} />
     </div>
+    <script is:inline>fillCountry();</script>
     {/* Vercel Web Analytics: cookieless page views, served from /_vercel/insights. */}
     <Analytics />
   </body>

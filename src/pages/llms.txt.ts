@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { asset, CONTACT_EMAIL, GOOGLE_BUSINESS_URL, KOREAN_LIVE, SOCIAL_LINKS } from '@/consts';
 import { getCollection } from 'astro:content';
-import { EPS_PAGE, FRENCH_PAGE, IELTS_PAGE, PTE_PAGE } from '@/data/exam-pages';
+import { EPS_PAGE, FRENCH_PAGE, IELTS_PAGE, JLPT_PAGE, PTE_PAGE } from '@/data/exam-pages';
+import { FAQS, INDIA_FAQS } from '@/data/faq';
 import { INSTITUTE_PAGES } from '@/data/institutes';
 
 /**
@@ -17,8 +18,8 @@ export const GET: APIRoute = async ({ site }) => {
   const link = (path: string) => new URL(asset(path), origin).href;
 
   const exams = KOREAN_LIVE
-    ? 'PTE Academic, IELTS Academic, TCF Canada, TEF Canada and EPS-TOPIK (Korean)'
-    : 'PTE Academic, IELTS Academic, TCF Canada and TEF Canada';
+    ? 'PTE Academic, IELTS Academic, TCF Canada, TEF Canada, EPS-TOPIK (Korean) and JLPT N5 and N4 (Japanese)'
+    : 'PTE Academic, IELTS Academic, TCF Canada, TEF Canada and JLPT N5 and N4 (Japanese)';
 
   const pages = [
     `- [Prepyo home](${link('/')}): what Prepyo is, the plans and prices in NPR, and general FAQs.`,
@@ -31,6 +32,8 @@ export const GET: APIRoute = async ({ site }) => {
           `- [Learn Korean](${link('/learn-korean/')}): a free beginner Korean course from Hangul to the EPS-TOPIK question types.`,
         ]
       : []),
+    `- [${JLPT_PAGE.name} preparation](${link(JLPT_PAGE.slug)}): ${JLPT_PAGE.metaDescription}`,
+    `- [UPSC CDS and NCC practice](${link('/in/')}): the India page, with CDS and NCC B and C certificate mock tests and prices in Indian rupees.`,
     // For consultancies: what the software does and what it costs, both in the page's own words.
     ...Object.values(INSTITUTE_PAGES).map(
       page => `- [${page.label} institute software](${link(page.href)}): ${page.description} ${page.faqs.find(faq => faq.question === 'How much does it cost?')?.answer ?? ''}`,
@@ -47,7 +50,7 @@ export const GET: APIRoute = async ({ site }) => {
   const body = [
     '# Prepyo',
     '',
-    `> Prepyo is an online test-preparation platform for learners in Nepal, covering ${exams}. It offers full-length mock exams and task-by-task practice with instant AI feedback, scored against the criteria the test owners publish. Payments are in Nepali rupees via eSewa, Khalti and Fonepay; the TCF and TEF plans are in Canadian dollars, by card or PayPal, and renew automatically until cancelled.`,
+    `> Prepyo is an online test-preparation platform for learners in Nepal, covering ${exams}, with UPSC CDS and NCC practice for learners in India. It offers task-by-task practice and full-length mock exams, with AI feedback on speaking and writing scored against the criteria the test owners publish. Payments are in Nepali rupees via eSewa, Khalti and Fonepay; the TCF and TEF plans are in Canadian dollars, by card or PayPal, and renew automatically until cancelled. The CDS and NCC plans are in Indian rupees, paid once by UPI.`,
     '',
     `Prepyo is independent: it is not affiliated with ${KOREAN_LIVE ? 'Pearson, IDP, the British Council, Cambridge, France Éducation international, CCI Paris Île-de-France or HRD Korea' : 'Pearson, IDP, the British Council, Cambridge, France Éducation international or CCI Paris Île-de-France'}, and its scores are estimates for practice, not official results.`,
     '',
@@ -59,6 +62,9 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     ...guides,
     '',
+    '## Common questions',
+    '',
+    ...[...FAQS, ...INDIA_FAQS.filter(faq => !FAQS.some(({ question }) => question === faq.question))].flatMap(faq => [`### ${faq.question}`, '', faq.answer, '']),
     '## Contact',
     '',
     `- Email: ${CONTACT_EMAIL}`,

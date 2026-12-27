@@ -13,7 +13,7 @@ import type { Faq } from '@/data/faq';
 import type { ExamPage } from '@/data/exam-pages';
 import type { Role } from '@/data/careers';
 import type { INSTITUTE_PAGES } from '@/data/institutes';
-import { EXACT_PLANS } from '@/data/pricing';
+import { EXACT_PLANS, type ExactPricingPlan } from '@/data/pricing';
 import { STEPS } from '@/data/steps';
 import {
   asset,
@@ -48,14 +48,14 @@ export function organization(site: URL): JsonLdNode {
       height: 176,
     },
     description: KOREAN_LIVE
-      ? 'PTE Academic, IELTS Academic, TCF Canada, TEF Canada and EPS-TOPIK Korean test preparation built for learners in Nepal, with full-length mock exams and practice marked against the published criteria.'
+      ? 'PTE Academic, IELTS Academic, TCF Canada, TEF Canada, EPS-TOPIK Korean and JLPT Japanese test preparation built for learners in Nepal, and UPSC CDS and NCC preparation for learners in India, with full-length mock exams and practice marked against the published criteria.'
       : 'PTE Academic, IELTS Academic, TCF Canada and TEF Canada test preparation built for students in Nepal, with full-length mock exams marked against the published band descriptors.',
     email: CONTACT_EMAIL,
     founder: founder(site),
     sameAs: [...SOCIAL_LINKS.map(link => link.href), GOOGLE_BUSINESS_URL],
     address: { '@type': 'PostalAddress', ...BUSINESS_ADDRESS },
     hasMap: GOOGLE_BUSINESS_URL,
-    areaServed: { '@type': 'Country', name: 'Nepal' },
+    areaServed: ['Nepal', 'India'].map(name => ({ '@type': 'Country', name })),
     knowsLanguage: KOREAN_LIVE ? ['en', 'ne', 'ko'] : ['en', 'ne'],
     contactPoint: [
       {
@@ -105,24 +105,29 @@ export function website(site: URL): JsonLdNode {
  * No `aggregateRating`: Google requires ratings to come from reviews it can
  * verify, and an invented one is a manual-action risk rather than a shortcut.
  */
-export function softwareApplication(site: URL): JsonLdNode {
-  const pricingUrl = `${site.href}#pricing`;
+export function softwareApplication(
+  site: URL,
+  url: URL = site,
+  plans: ExactPricingPlan[] = EXACT_PLANS,
+  priceCurrency = 'NPR',
+): JsonLdNode {
+  const pricingUrl = `${url.href}#pricing`;
 
   return {
     '@type': 'SoftwareApplication',
-    '@id': `${site.href}#app`,
+    '@id': `${url.href}#app`,
     name: 'Prepyo',
-    url: site.href,
+    url: url.href,
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Web browser',
     inLanguage: 'en',
     publisher: { '@id': organizationId(site) },
-    offers: EXACT_PLANS.map(plan => ({
+    offers: plans.map(plan => ({
       '@type': 'Offer',
       name: `${plan.name} (${plan.exams})`,
       description: plan.subtitle,
       price: String(plan.priceNPR),
-      priceCurrency: 'NPR',
+      priceCurrency,
       url: pricingUrl,
       availability: 'https://schema.org/InStock',
     })),

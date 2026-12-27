@@ -2,7 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import Laptop from '@/components/Laptop.astro';
 import FAQSection from '@/components/FAQSection.astro';
-import { asset, CONTACT_EMAIL } from '@/consts';
+import { asset, CONTACT_EMAIL, SHOT_THEMES } from '@/consts';
 import { cn } from '@/lib/utils';
 import { INSTITUTES, INSTITUTE_PAGES, TRUSTED_COUNT, WHY_PREPYO, type InstituteTrack } from '@/data/institutes';
 
@@ -123,7 +123,7 @@ const field =
     <div class="relative order-last lg:order-first w-full max-w-xs sm:max-w-sm lg:max-w-none mx-auto">
       <div class="absolute inset-4 -z-10 rounded-[45%_55%_50%_50%] bg-primary/10 blur-sm" aria-hidden="true"></div>
       <img
-        src={asset('/images/problem-illustration.jpg')}
+        src={asset('/images/problem-illustration.webp')}
         alt="Trainers overwhelmed by paper marking, a crashed server and a dropped video call"
         width="1200"
         height="896"
@@ -182,16 +182,18 @@ const field =
 
     <figure class="relative">
       <div class="absolute -inset-3 sm:-inset-5 rounded-[2rem] bg-gradient-to-br from-primary/20 to-rose-400/20 -rotate-2" aria-hidden="true"></div>
-      <img
-        src={asset(`/images/${page.shot}-960.webp`)}
-        srcset={`${asset(`/images/${page.shot}-960.webp`)} 960w, ${asset(`/images/${page.shot}.webp`)} 1913w`}
-        sizes="(min-width: 1024px) 640px, 90vw"
-        alt={`The Prepyo student dashboard for ${page.label}`}
-        width="960"
-        height="457"
-        loading="lazy"
-        class="relative w-full h-auto rounded-2xl border border-border shadow-2xl"
-      />
+      {SHOT_THEMES.map(theme => (
+        <img
+          src={asset(`/images/${page.shot}${theme.suffix}-960.webp`)}
+          srcset={`${asset(`/images/${page.shot}${theme.suffix}-960.webp`)} 960w, ${asset(`/images/${page.shot}${theme.suffix}.webp`)} 1913w`}
+          sizes="(min-width: 1024px) 640px, 90vw"
+          alt={`The Prepyo student dashboard for ${page.label}`}
+          width="960"
+          height="457"
+          loading="lazy"
+          class:list={['relative w-full h-auto rounded-2xl border border-border shadow-2xl', theme.class]}
+        />
+      ))}
       <figcaption class="relative mt-4 text-center text-xs font-semibold text-muted-foreground">
         What your students see. A real screen, not a mock-up.
       </figcaption>

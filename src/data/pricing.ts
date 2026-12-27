@@ -27,6 +27,9 @@ export interface ExactPricingPlan {
  * which is what checkout charges and the app enforces. Nothing here is
  * fetched — the two live in separate repositories — so a change to plan
  * quotas has to be made in both. Abhyas and Taiyari are no longer sold.
+ *
+ * Each feature is a rule the server enforces: the AI coach and the mistake bank
+ * need a paid plan, and there is no coach on EPS-TOPIK or JLPT.
  */
 export const EXACT_PLANS: ExactPricingPlan[] = [
   {
@@ -38,11 +41,10 @@ export const EXACT_PLANS: ExactPricingPlan[] = [
     popular: false,
     cta: "Continue for free",
     features: [
-      "PTE, IELTS, EPS-TOPIK and JLPT practice",
+      "Practice for every exam",
       "5 practice tasks a day",
-      "5 AI gradings a month",
+      "5 AI gradings a month for speaking & writing",
       "1 full mock exam",
-      "Limited AI tutor",
     ],
   },
   {
@@ -56,28 +58,53 @@ export const EXACT_PLANS: ExactPricingPlan[] = [
     features: [
       "Everything in Basic",
       "Unlimited EPS-TOPIK and JLPT practice",
-      "Help in English on every item",
-      "AI tutor",
-      "IELTS and PTE stay on Basic",
+      "Unlimited JLPT mock tests at N5 and N4",
+      "Help in English on every question",
+      "Mistake bank",
+      "Word bank for up to 2,000 words",
     ],
   },
   {
     id: "elite",
     name: "IELTS & PTE Premium",
-    exams: "Every exam",
+    exams: "IELTS Academic and PTE Academic",
     priceNPR: 499,
     subtitle: "One-time · 30 days",
     popular: true,
     cta: "Get Premium",
     features: [
-      "Everything in EPS-TOPIK & JLPT Premium",
+      "Everything in Basic",
       "Unlimited IELTS and PTE practice",
+      "Unlimited section mock tests",
+      "12 full mock exams a month",
       "1,100 AI gradings for speaking & writing",
-      "12 full mock exams",
-      "Maximum AI tutor",
-      "Priority evaluation queue",
+      "AI Coach",
+      "Mistake bank",
+      "Word bank for up to 2,000 words",
     ],
   },
+];
+
+const [BASIC, ASIA_PREMIUM, PREMIUM] = EXACT_PLANS;
+
+/** The two plans on the EPS-TOPIK and JLPT pages: nothing about IELTS or PTE. */
+export const ASIA_PLANS: ExactPricingPlan[] = [
+  {
+    ...BASIC,
+    exams: "EPS-TOPIK and JLPT",
+    features: ["5 practice tasks a day", "Korean and Japanese lessons", "1 full JLPT mock test"],
+  },
+  ASIA_PREMIUM,
+];
+
+/** The two plans on the IELTS and PTE pages: nothing about EPS-TOPIK or JLPT. */
+export const ELITE_PLANS: ExactPricingPlan[] = [
+  {
+    ...BASIC,
+    exams: "IELTS Academic and PTE Academic",
+    features: ["5 practice tasks a day", "5 AI gradings a month for speaking & writing", "1 full mock exam"],
+  },
+  PREMIUM,
 ];
 
 /**

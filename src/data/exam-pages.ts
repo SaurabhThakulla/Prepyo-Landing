@@ -15,19 +15,38 @@ import { appUrl, type ExamType } from '@/consts';
 
 export type Skill = 'speaking' | 'writing' | 'reading' | 'listening';
 
+/** What the learner does in a task, as drawn by TaskArt.astro. */
+export type TaskLook = 'read-aloud' | 'speak' | 'talk' | 'write' | 'gaps' | 'choice' | 'multi' | 'order' | 'match' | 'picture' | 'chart' | 'mark' | 'labels' | 'verdict';
+
 export interface TaskType {
   name: string;
   blurb: string;
-  /** Time shown on the card; "" shows the scoring badge instead. Guessed from the name when omitted. */
+  /** Time shown on the card, if any. */
   timing?: string;
-  /** Which filter tab the task sits under. Guessed from the name when omitted. */
-  skill?: Skill;
+  /** Which skill tab the task sits under. */
+  skill: Skill;
+  /** The drawing on its card (TaskArt.astro). */
+  look: TaskLook;
 }
 
 export interface PrepBlock {
   title: string;
   body: string;
   icon: string;
+}
+
+/** One question to try on the page: written for Prepyo, never taken from an official test. */
+export interface SampleQuestion {
+  task: string;
+  /** Language of the text and options. */
+  lang: string;
+  instruction: string;
+  passage?: string;
+  /** `[…]` marks the part to underline, `___` a gap. */
+  question: string;
+  options: string[];
+  answer: number;
+  why: string;
 }
 
 export interface ExamPage {
@@ -53,18 +72,21 @@ export interface ExamPage {
   /** The at-a-glance table. */
   format: { label: string; value: string }[];
   scoring: string[];
-  /** Which radar chart to show; omitted for tests with no speaking or writing. */
-  chartMode?: 'pte' | 'ielts';
+  /** The number worth remembering, set large beside the scoring notes. */
+  goal: { value: string; label: string };
+  /** The place behind the hero. */
+  scene: 'au' | 'uk' | 'ca' | 'kr' | 'jp';
+  /** Base name of the phone capture: `/images/app-phone-<phone>.webp`. */
+  phone: string;
+  /** The sections in test order, drawn to scale; two charts where the page covers two tests. */
+  testDay: { name?: string; total: string; unit: 'min' | 'task types'; parts: { name: string; size: number; shown?: string; detail: string }[] }[];
+  sample: SampleQuestion;
   /** The illustrative score card in the hero. */
   mockup: { tag: string; label: string; value: string; lines: [string, string] };
-  trust: { icon: string; label: string }[];
   taskTypes: TaskType[];
   prepBlocks: PrepBlock[];
   faqs: Faq[];
 }
-
-const PAYMENTS_TRUST = { icon: 'lucide:wallet', label: 'eSewa & Khalti accepted' };
-const FREE_TRUST = { icon: 'lucide:gift', label: 'Free plan to start' };
 
 export const PTE_PAGE: ExamPage = {
   slug: '/pte-academic-preparation/',
@@ -82,14 +104,7 @@ export const PTE_PAGE: ExamPage = {
     'Every task type, the real timings, and a score breakdown that tells you which part of the test is costing you points.',
   primaryCta: { label: 'Take the free diagnostic', href: appUrl('/diagnostic') },
   testOwner: 'Pearson',
-  chartMode: 'pte',
   mockup: { tag: 'PTE 79+', label: 'Estimated score', value: '86 / 90', lines: ['Fluency: 88', 'Pronunciation: 90'] },
-  trust: [
-    { icon: 'lucide:check-circle', label: 'Scored on Pearson’s published criteria' },
-    { icon: 'lucide:zap', label: 'Instant AI feedback' },
-    PAYMENTS_TRUST,
-    FREE_TRUST,
-  ],
   format: [
     { label: 'Delivery', value: 'On a computer, at a test centre' },
     { label: 'Structure', value: 'Speaking & Writing, Reading, Listening — one sitting' },
@@ -103,29 +118,52 @@ export const PTE_PAGE: ExamPage = {
     'Most tasks are integrated, meaning one task feeds more than one score. Read Aloud counts towards both reading and speaking; Write from Dictation counts towards both listening and writing. This is why a single weak skill drags down parts of the report you were not expecting, and why practising each section in isolation misleads you.',
     'The 79 target comes from Australia’s old rules, which treated 79 in each skill as superior English. For PTE tests taken from 7 August 2025, the Department of Home Affairs instead asks for at least 69 in listening, 70 in reading, 85 in writing and 88 in speaking. 79 overall is still a useful goal: Pearson’s July 2025 concordance places PTE 79–85 at IELTS 8.0.',
   ],
+  scene: 'au',
+  phone: 'pte',
+  goal: { value: '79+', label: 'A common overall target. Pearson places PTE 79–85 at IELTS 8.0.' },
+  testDay: [
+    {
+      total: 'About 2 hours 15 minutes',
+      unit: 'task types',
+      parts: [
+        { name: 'Speaking & Writing', size: 9, detail: 'Read aloud, describe images, reply to situations, write an essay' },
+        { name: 'Reading', size: 5, detail: 'Fill gaps, reorder paragraphs, choose answers' },
+        { name: 'Listening', size: 8, detail: 'Summarise, fill gaps, write from dictation' },
+      ],
+    },
+  ],
+  sample: {
+    task: 'Reading & Writing: Fill in the Blanks',
+    lang: 'en',
+    instruction: 'Choose the word that fits the gap.',
+    question: 'Heavy rain during the night ___ the river to rise above its banks.',
+    options: ['made', 'caused', 'let', 'resulted'],
+    answer: 1,
+    why: 'Look at “to rise”. Only “caused” is followed by “the river to rise”. “Made” and “let” take “rise” without “to”, and “resulted” needs “in”.',
+  },
   taskTypes: [
-    { skill: 'speaking', name: 'Read Aloud', blurb: 'Scored for both content and how clearly you say it — the task where pronunciation and pace show up first.' },
-    { skill: 'speaking', name: 'Repeat Sentence', blurb: 'Short memory and fluency task. Marks come from how much of the sentence you reproduce, not a perfect accent.' },
-    { skill: 'speaking', name: 'Describe Image', blurb: 'Forty seconds to turn a chart into fluent speech. A repeatable structure beats improvising every time.' },
-    { skill: 'speaking', name: 'Re-tell Lecture', blurb: 'Listening and speaking in one task. Your note-taking method matters more here than your vocabulary.' },
-    { skill: 'speaking', name: 'Answer Short Question', timing: '', blurb: 'Hear a simple question and answer it in a word or a few words.' },
-    { skill: 'speaking', name: 'Summarize Group Discussion', timing: '', blurb: 'New in August 2025: hear several speakers discuss a topic, then summarise the main points and views aloud.' },
-    { skill: 'speaking', name: 'Respond to a Situation', blurb: 'New in August 2025: speak a natural reply to an everyday situation, with the right tone for who you are talking to.' },
-    { skill: 'writing', name: 'Summarize Written Text', blurb: 'One sentence, strict word count. Grammar and form are scored as heavily as content.' },
-    { skill: 'writing', name: 'Write Essay', timing: '20 mins', blurb: 'Twenty minutes, a set structure, and marks for development, coherence and range.' },
-    { skill: 'reading', name: 'Reading & Writing: Fill in the Blanks', timing: '', blurb: 'Choose the right word for each gap from a drop-down list. Grammar and collocation do most of the work.' },
-    { skill: 'reading', name: 'Multiple Choice, Multiple Answers', timing: '', blurb: 'Read a passage and pick every correct option. Wrong picks cost marks, so guessing does not pay.' },
-    { skill: 'reading', name: 'Re-order Paragraphs', timing: '', blurb: 'Pure logic and cohesion. The fastest reading marks to recover once you see the pattern.' },
-    { skill: 'reading', name: 'Reading: Fill in the Blanks', timing: '', blurb: 'Drag words from a box into the gaps in a paragraph. There are more words than gaps.' },
-    { skill: 'reading', name: 'Multiple Choice, Single Answer', timing: '', blurb: 'Read a passage and choose the one best answer.' },
-    { skill: 'listening', name: 'Summarize Spoken Text', blurb: 'Fifty to seventy words from a lecture you hear once.' },
-    { skill: 'listening', name: 'Multiple Choice, Multiple Answers', timing: '', blurb: 'Hear a recording and pick every correct option. Wrong picks cost marks here too.' },
-    { skill: 'listening', name: 'Fill in the Blanks', timing: '', blurb: 'Type the missing words into a transcript as the recording plays. Spelling counts.' },
-    { skill: 'listening', name: 'Highlight Correct Summary', timing: '', blurb: 'Hear a recording and choose the paragraph that summarises it best.' },
-    { skill: 'listening', name: 'Multiple Choice, Single Answer', timing: '', blurb: 'Hear a recording and choose the one correct answer.' },
-    { skill: 'listening', name: 'Select Missing Word', timing: '', blurb: 'The last word of the recording is replaced by a beep. Choose the word that completes it.' },
-    { skill: 'listening', name: 'Highlight Incorrect Words', timing: '', blurb: 'Follow a transcript as you listen and click the words that differ from what is said.' },
-    { skill: 'listening', name: 'Write from Dictation', blurb: 'Short, high-value, and the densest source of recoverable marks in the test.' },
+    { skill: 'speaking', name: 'Read Aloud', look: 'read-aloud', blurb: 'Scored for both content and how clearly you say it — the task where pronunciation and pace show up first.' },
+    { skill: 'speaking', name: 'Repeat Sentence', look: 'speak', blurb: 'Short memory and fluency task. Marks come from how much of the sentence you reproduce, not a perfect accent.' },
+    { skill: 'speaking', name: 'Describe Image', look: 'chart', blurb: 'Forty seconds to turn a chart into fluent speech. A repeatable structure beats improvising every time.' },
+    { skill: 'speaking', name: 'Re-tell Lecture', look: 'speak', blurb: 'Listening and speaking in one task. Your note-taking method matters more here than your vocabulary.' },
+    { skill: 'speaking', name: 'Answer Short Question', look: 'speak', blurb: 'Hear a simple question and answer it in a word or a few words.' },
+    { skill: 'speaking', name: 'Summarize Group Discussion', look: 'talk', blurb: 'New in August 2025: hear several speakers discuss a topic, then summarise the main points and views aloud.' },
+    { skill: 'speaking', name: 'Respond to a Situation', look: 'talk', blurb: 'New in August 2025: speak a natural reply to an everyday situation, with the right tone for who you are talking to.' },
+    { skill: 'writing', name: 'Summarize Written Text', look: 'write', blurb: 'One sentence, strict word count. Grammar and form are scored as heavily as content.' },
+    { skill: 'writing', name: 'Write Essay', look: 'write', timing: '20 mins', blurb: 'Twenty minutes, a set structure, and marks for development, coherence and range.' },
+    { skill: 'reading', name: 'Reading & Writing: Fill in the Blanks', look: 'gaps', blurb: 'Choose the right word for each gap from a drop-down list. Grammar and collocation do most of the work.' },
+    { skill: 'reading', name: 'Multiple Choice, Multiple Answers', look: 'multi', blurb: 'Read a passage and pick every correct option. Wrong picks cost marks, so guessing does not pay.' },
+    { skill: 'reading', name: 'Re-order Paragraphs', look: 'order', blurb: 'Pure logic and cohesion. The fastest reading marks to recover once you see the pattern.' },
+    { skill: 'reading', name: 'Reading: Fill in the Blanks', look: 'gaps', blurb: 'Drag words from a box into the gaps in a paragraph. There are more words than gaps.' },
+    { skill: 'reading', name: 'Multiple Choice, Single Answer', look: 'choice', blurb: 'Read a passage and choose the one best answer.' },
+    { skill: 'listening', name: 'Summarize Spoken Text', look: 'write', blurb: 'Fifty to seventy words from a lecture you hear once.' },
+    { skill: 'listening', name: 'Multiple Choice, Multiple Answers', look: 'multi', blurb: 'Hear a recording and pick every correct option. Wrong picks cost marks here too.' },
+    { skill: 'listening', name: 'Fill in the Blanks', look: 'gaps', blurb: 'Type the missing words into a transcript as the recording plays. Spelling counts.' },
+    { skill: 'listening', name: 'Highlight Correct Summary', look: 'choice', blurb: 'Hear a recording and choose the paragraph that summarises it best.' },
+    { skill: 'listening', name: 'Multiple Choice, Single Answer', look: 'choice', blurb: 'Hear a recording and choose the one correct answer.' },
+    { skill: 'listening', name: 'Select Missing Word', look: 'gaps', blurb: 'The last word of the recording is replaced by a beep. Choose the word that completes it.' },
+    { skill: 'listening', name: 'Highlight Incorrect Words', look: 'mark', blurb: 'Follow a transcript as you listen and click the words that differ from what is said.' },
+    { skill: 'listening', name: 'Write from Dictation', look: 'write', blurb: 'Short, high-value, and the densest source of recoverable marks in the test.' },
   ],
   prepBlocks: [
     {
@@ -178,7 +216,7 @@ export const PTE_PAGE: ExamPage = {
     {
       question: 'Can I practise PTE for free on Prepyo?',
       answer:
-        'Yes. The free plan includes one full mock test, five practice sub-tests a day across every skill, your mistake bank and your progress.',
+        'Yes. The free plan includes one full mock test, five practice tasks a day, five AI gradings a month for speaking and writing, and your progress. The mistake bank comes with Premium.',
     },
   ],
 };
@@ -199,14 +237,7 @@ export const IELTS_PAGE: ExamPage = {
     'Four skills, nine bands, and public descriptors that say exactly what separates a 6.5 from an 8.0. Practise against them.',
   primaryCta: { label: 'Take the free diagnostic', href: appUrl('/diagnostic') },
   testOwner: 'the IELTS partners',
-  chartMode: 'ielts',
   mockup: { tag: 'Band 8.0', label: 'Estimated band', value: '8.5 / 9.0', lines: ['Task: 8.5', 'Lexical: 8.5'] },
-  trust: [
-    { icon: 'lucide:check-circle', label: 'Marked on the IELTS band descriptors' },
-    { icon: 'lucide:zap', label: 'Instant AI feedback' },
-    PAYMENTS_TRUST,
-    FREE_TRUST,
-  ],
   format: [
     { label: 'Delivery', value: 'On paper or on a computer, at a test centre' },
     { label: 'Listening', value: '30 minutes, four recorded parts' },
@@ -220,30 +251,56 @@ export const IELTS_PAGE: ExamPage = {
     'Because the four are averaged, one weak criterion caps the whole skill. A candidate with strong vocabulary and disorganised paragraphs can land on the same band as one with plain vocabulary and a clear structure — and only one of those two problems takes a weekend to fix.',
     'Task 2 carries twice the weight of Task 1 in the Writing band, which is the single most useful thing to know before deciding where to spend your practice time.',
   ],
+  scene: 'uk',
+  phone: 'ielts',
+  goal: { value: '2×', label: 'Writing Task 2 counts twice as much as Task 1.' },
+  testDay: [
+    {
+      total: 'About 2 hours 45 minutes',
+      unit: 'min',
+      parts: [
+        { name: 'Listening', size: 30, detail: 'Four recorded parts' },
+        { name: 'Reading', size: 60, detail: 'Three long passages' },
+        { name: 'Writing', size: 60, detail: 'Task 1 and Task 2' },
+        { name: 'Speaking', size: 14, shown: '11–14', detail: 'Face to face with an examiner, sometimes on another day' },
+      ],
+    },
+  ],
+  sample: {
+    task: 'Reading: True / False / Not Given',
+    lang: 'en',
+    instruction: 'Does the statement agree with the passage?',
+    passage:
+      'The town’s first cable car opened in 1998 to carry fruit and milk down from the hill villages. Passengers were allowed only four years later, once larger cabins had been fitted.',
+    question: 'The cable car made the hill villages richer.',
+    options: ['True', 'False', 'Not Given'],
+    answer: 2,
+    why: 'The passage says what the cable car carried and when. It never says whether the villages earned more, so you cannot call it true or false.',
+  },
   taskTypes: [
-    { skill: 'speaking', name: 'Speaking Part 1', timing: '4–5 mins', blurb: 'The examiner asks about you, your home, work or studies. Short, natural answers with a reason or example.' },
-    { skill: 'speaking', name: 'Speaking Part 2 (Cue Card)', timing: '3–4 mins', blurb: 'One minute to prepare, then up to two minutes on a topic card. Keeping going is half the score.' },
-    { skill: 'speaking', name: 'Speaking Part 3 (Discussion)', timing: '4–5 mins', blurb: 'Abstract questions linked to your Part 2 topic. Explain, compare and justify, not just describe.' },
-    { skill: 'writing', name: 'Writing Task 1', timing: '20 mins', blurb: 'Describe a chart, map or process in at least 150 words. Selecting and grouping the data is what is being marked.' },
-    { skill: 'writing', name: 'Writing Task 2', timing: '40 mins', blurb: 'A 250-word essay carrying twice the marks of Task 1. Position, development and structure decide the band.' },
-    { skill: 'reading', name: 'Multiple choice', timing: '', blurb: 'Choose one answer, or several, from the options. Rewards ruling out distractors over hunting for keywords.' },
-    { skill: 'reading', name: 'True / False / Not Given', timing: '', blurb: 'The reading question type that costs the most marks, almost always for confusing False with Not Given.' },
-    { skill: 'reading', name: 'Yes / No / Not Given', timing: '', blurb: 'The same idea applied to the writer’s views and claims rather than to facts.' },
-    { skill: 'reading', name: 'Matching information', timing: '', blurb: 'Find which lettered paragraph contains a given detail. Not the same as matching headings.' },
-    { skill: 'reading', name: 'Matching headings', timing: '', blurb: 'Tests whether you can find a paragraph’s main idea rather than a matching word.' },
-    { skill: 'reading', name: 'Matching features', timing: '', blurb: 'Match statements to people, dates or places in the passage. A letter can be used more than once.' },
-    { skill: 'reading', name: 'Matching sentence endings', timing: '', blurb: 'Complete each sentence with the ending that agrees with the passage.' },
-    { skill: 'reading', name: 'Sentence completion', timing: '', blurb: 'Fill each gap with words from the passage. Word limits are strict and spelling counts.' },
-    { skill: 'reading', name: 'Summary, note, table and flow-chart completion', timing: '', blurb: 'Complete a summary or diagram of the text with words from it, or from a box of options.' },
-    { skill: 'reading', name: 'Diagram label completion', timing: '', blurb: 'Label a diagram of a process or object using words from the passage.' },
-    { skill: 'reading', name: 'Short-answer questions', timing: '', blurb: 'Answer factual questions in a few words taken from the text.' },
-    { skill: 'listening', name: 'Form and note completion', timing: '', blurb: 'Fill in a form or notes as you hear names, numbers and details, usually in Part 1.' },
-    { skill: 'listening', name: 'Multiple choice', timing: '', blurb: 'Choose the right option while the speaker talks round the wrong ones.' },
-    { skill: 'listening', name: 'Map and plan labelling', timing: '', blurb: 'Follow directions around a map or plan. Losing your place costs several marks at once.' },
-    { skill: 'listening', name: 'Table, flow-chart and summary completion', timing: '', blurb: 'Type the missing words into a table, flow-chart or summary as you listen.' },
-    { skill: 'listening', name: 'Diagram labelling', timing: '', blurb: 'Label the parts of a machine, device or process from what you hear.' },
-    { skill: 'listening', name: 'Short-answer questions', timing: '', blurb: 'Answer each question in a few words from the recording.' },
-    { skill: 'listening', name: 'Matching', timing: '', blurb: 'Match each item you hear about to an option from a list.' },
+    { skill: 'speaking', name: 'Speaking Part 1', look: 'talk', timing: '4–5 mins', blurb: 'The examiner asks about you, your home, work or studies. Short, natural answers with a reason or example.' },
+    { skill: 'speaking', name: 'Speaking Part 2 (Cue Card)', look: 'speak', timing: '3–4 mins', blurb: 'One minute to prepare, then up to two minutes on a topic card. Keeping going is half the score.' },
+    { skill: 'speaking', name: 'Speaking Part 3 (Discussion)', look: 'talk', timing: '4–5 mins', blurb: 'Abstract questions linked to your Part 2 topic. Explain, compare and justify, not just describe.' },
+    { skill: 'writing', name: 'Writing Task 1', look: 'chart', timing: '20 mins', blurb: 'Describe a chart, map or process in at least 150 words. Selecting and grouping the data is what is being marked.' },
+    { skill: 'writing', name: 'Writing Task 2', look: 'write', timing: '40 mins', blurb: 'A 250-word essay carrying twice the marks of Task 1. Position, development and structure decide the band.' },
+    { skill: 'reading', name: 'Multiple choice', look: 'choice', blurb: 'Choose one answer, or several, from the options. Rewards ruling out distractors over hunting for keywords.' },
+    { skill: 'reading', name: 'True / False / Not Given', look: 'verdict', blurb: 'The reading question type that costs the most marks, almost always for confusing False with Not Given.' },
+    { skill: 'reading', name: 'Yes / No / Not Given', look: 'verdict', blurb: 'The same idea applied to the writer’s views and claims rather than to facts.' },
+    { skill: 'reading', name: 'Matching information', look: 'match', blurb: 'Find which lettered paragraph contains a given detail. Not the same as matching headings.' },
+    { skill: 'reading', name: 'Matching headings', look: 'match', blurb: 'Tests whether you can find a paragraph’s main idea rather than a matching word.' },
+    { skill: 'reading', name: 'Matching features', look: 'match', blurb: 'Match statements to people, dates or places in the passage. A letter can be used more than once.' },
+    { skill: 'reading', name: 'Matching sentence endings', look: 'match', blurb: 'Complete each sentence with the ending that agrees with the passage.' },
+    { skill: 'reading', name: 'Sentence completion', look: 'gaps', blurb: 'Fill each gap with words from the passage. Word limits are strict and spelling counts.' },
+    { skill: 'reading', name: 'Summary, note, table and flow-chart completion', look: 'gaps', blurb: 'Complete a summary or diagram of the text with words from it, or from a box of options.' },
+    { skill: 'reading', name: 'Diagram label completion', look: 'labels', blurb: 'Label a diagram of a process or object using words from the passage.' },
+    { skill: 'reading', name: 'Short-answer questions', look: 'write', blurb: 'Answer factual questions in a few words taken from the text.' },
+    { skill: 'listening', name: 'Form and note completion', look: 'gaps', blurb: 'Fill in a form or notes as you hear names, numbers and details, usually in Part 1.' },
+    { skill: 'listening', name: 'Multiple choice', look: 'choice', blurb: 'Choose the right option while the speaker talks round the wrong ones.' },
+    { skill: 'listening', name: 'Map and plan labelling', look: 'labels', blurb: 'Follow directions around a map or plan. Losing your place costs several marks at once.' },
+    { skill: 'listening', name: 'Table, flow-chart and summary completion', look: 'gaps', blurb: 'Type the missing words into a table, flow-chart or summary as you listen.' },
+    { skill: 'listening', name: 'Diagram labelling', look: 'labels', blurb: 'Label the parts of a machine, device or process from what you hear.' },
+    { skill: 'listening', name: 'Short-answer questions', look: 'write', blurb: 'Answer each question in a few words from the recording.' },
+    { skill: 'listening', name: 'Matching', look: 'match', blurb: 'Match each item you hear about to an option from a list.' },
   ],
   prepBlocks: [
     {
@@ -330,12 +387,6 @@ export const EPS_PAGE: ExamPage = {
   primaryCta: { label: 'Start practising free', href: appUrl('/') },
   testOwner: 'HRD Korea',
   mockup: { tag: 'EPS-TOPIK', label: 'Practice score', value: '18 / 20', lines: ['Reading: 9 / 10', 'Listening: 9 / 10'] },
-  trust: [
-    { icon: 'lucide:check-circle', label: 'Every reading & listening question type' },
-    { icon: 'lucide:headphones', label: 'Korean audio' },
-    { icon: 'lucide:languages', label: 'Help in English' },
-    PAYMENTS_TRUST,
-  ],
   format: [
     { label: 'Full name', value: 'Employment Permit System Test of Proficiency in Korean' },
     { label: 'Run by', value: 'HRD Korea (Human Resources Development Service of Korea)' },
@@ -351,23 +402,46 @@ export const EPS_PAGE: ExamPage = {
     'That makes the score unusually honest to practise for. A wrong answer is not a matter of style; it is a word you did not know, a grammar ending you misread, or a number you missed in a recording — and each of those can be drilled.',
     'Listening is the half that self-study most often neglects, because reading Korean can be learned from a book and hearing it at speed cannot. That is why every listening question on Prepyo comes with Korean audio rather than a script to read.',
   ],
+  scene: 'kr',
+  phone: 'eps',
+  goal: { value: '100', label: 'Points in all: 50 for reading, 50 for listening. There is no fixed pass mark.' },
+  testDay: [
+    {
+      total: '50 minutes',
+      unit: 'min',
+      parts: [
+        { name: 'Reading', size: 25, detail: '20 questions, four choices each' },
+        { name: 'Listening', size: 25, detail: '20 questions, four choices each' },
+      ],
+    },
+  ],
+  sample: {
+    task: 'Reading: Signs, notices and charts',
+    lang: 'ko',
+    instruction: 'The sign at the gate says this. What must you do?',
+    passage: '안전모 착용',
+    question: '다음 안내문은 무엇을 하라는 뜻입니까?',
+    options: ['장갑을 끼십시오.', '문을 닫으십시오.', '안전모를 쓰십시오.', '불을 끄십시오.'],
+    answer: 2,
+    why: '안전모 is a safety helmet and 착용 means wearing it, so the sign tells you to put on your helmet. The others say: wear gloves, close the door, turn off the light.',
+  },
   taskTypes: [
-    { skill: 'reading', name: 'Picture to word or sentence', blurb: 'Look at a picture and choose the word or sentence that matches it.' },
-    { skill: 'reading', name: 'Correct underlined grammar', blurb: 'Choose the sentence whose underlined part is correct — particles and verb endings decide it.' },
-    { skill: 'reading', name: 'Signs, notices and charts', blurb: 'Read a workplace sign, notice or chart and answer a question about it.' },
-    { skill: 'reading', name: 'Related word', blurb: 'Choose the word or meaning that goes with the one given.' },
-    { skill: 'reading', name: 'Fill in the blank', blurb: 'Choose the word or phrase that best completes the sentence.' },
-    { skill: 'reading', name: 'Word from description', blurb: 'Read a short description and choose the word it describes.' },
-    { skill: 'reading', name: 'Passage topic', blurb: 'Read a short passage and choose what it is about.' },
-    { skill: 'reading', name: 'Matching statement', blurb: 'Read a text and choose the statement that agrees with it.' },
-    { skill: 'reading', name: 'Description to picture', blurb: 'Read a description and choose the picture that matches.' },
-    { skill: 'listening', name: 'Choose what you heard', blurb: 'Listen and choose the word or sentence you heard.' },
-    { skill: 'listening', name: 'Listen and choose the picture', blurb: 'Listen and choose the picture that matches what was said.' },
-    { skill: 'listening', name: 'Choose the right reply', blurb: 'Hear a question and choose the reply that answers it.' },
-    { skill: 'listening', name: 'What comes next', blurb: 'Listen and choose what the speaker says next.' },
-    { skill: 'listening', name: 'Numbers, dates and prices', blurb: 'Catch a number, date or price and match it to a picture.' },
-    { skill: 'listening', name: 'Picture question', blurb: 'Look at a picture, hear a question about it and choose the answer.' },
-    { skill: 'listening', name: 'Dialogue comprehension', blurb: 'Follow a short conversation and answer a question about it.' },
+    { skill: 'reading', name: 'Picture to word or sentence', look: 'picture', blurb: 'Look at a picture and choose the word or sentence that matches it.' },
+    { skill: 'reading', name: 'Correct underlined grammar', look: 'mark', blurb: 'Choose the sentence whose underlined part is correct — particles and verb endings decide it.' },
+    { skill: 'reading', name: 'Signs, notices and charts', look: 'chart', blurb: 'Read a workplace sign, notice or chart and answer a question about it.' },
+    { skill: 'reading', name: 'Related word', look: 'match', blurb: 'Choose the word or meaning that goes with the one given.' },
+    { skill: 'reading', name: 'Fill in the blank', look: 'gaps', blurb: 'Choose the word or phrase that best completes the sentence.' },
+    { skill: 'reading', name: 'Word from description', look: 'match', blurb: 'Read a short description and choose the word it describes.' },
+    { skill: 'reading', name: 'Passage topic', look: 'choice', blurb: 'Read a short passage and choose what it is about.' },
+    { skill: 'reading', name: 'Matching statement', look: 'choice', blurb: 'Read a text and choose the statement that agrees with it.' },
+    { skill: 'reading', name: 'Description to picture', look: 'picture', blurb: 'Read a description and choose the picture that matches.' },
+    { skill: 'listening', name: 'Choose what you heard', look: 'choice', blurb: 'Listen and choose the word or sentence you heard.' },
+    { skill: 'listening', name: 'Listen and choose the picture', look: 'picture', blurb: 'Listen and choose the picture that matches what was said.' },
+    { skill: 'listening', name: 'Choose the right reply', look: 'talk', blurb: 'Hear a question and choose the reply that answers it.' },
+    { skill: 'listening', name: 'What comes next', look: 'talk', blurb: 'Listen and choose what the speaker says next.' },
+    { skill: 'listening', name: 'Numbers, dates and prices', look: 'picture', blurb: 'Catch a number, date or price and match it to a picture.' },
+    { skill: 'listening', name: 'Picture question', look: 'picture', blurb: 'Look at a picture, hear a question about it and choose the answer.' },
+    { skill: 'listening', name: 'Dialogue comprehension', look: 'talk', blurb: 'Follow a short conversation and answer a question about it.' },
   ],
   prepBlocks: [
     {
@@ -431,7 +505,7 @@ export const EPS_PAGE: ExamPage = {
 };
 
 /**
- * JLPT N5, the only level the app's bank covers (scripts/generate_jlpt_bank.py
+ * JLPT N5. The app covers N4 too (scripts/generate_jlpt_bank.py
  * in the backend repo, one practice set for each of the 14 N5 item types).
  *
  * Test sections, times, scoring and pass marks are from the Japan Foundation
@@ -447,7 +521,7 @@ export const JLPT_PAGE: ExamPage = {
   metaDescription:
     'Prepare for JLPT N5 from Nepal: practice for all 14 question types in vocabulary, grammar, reading and listening, with Japanese audio and help in English.',
   ogImage: '/images/og-jlpt.jpg',
-  updated: '2026-11-19',
+  updated: '2026-12-27',
   eyebrow: 'Japanese for study and work in Japan',
   h1: 'JLPT N5 preparation, built for learners in Nepal',
   standfirst:
@@ -455,12 +529,6 @@ export const JLPT_PAGE: ExamPage = {
   primaryCta: { label: 'Start practising free', href: appUrl('/') },
   testOwner: 'the Japan Foundation and JEES',
   mockup: { tag: 'JLPT N5', label: 'Practice score', value: '120 / 180', lines: ['Language knowledge: 80 / 120', 'Listening: 40 / 60'] },
-  trust: [
-    { icon: 'lucide:check-circle', label: 'All 14 N5 question types' },
-    { icon: 'lucide:headphones', label: 'Japanese audio' },
-    { icon: 'lucide:languages', label: 'Help in English' },
-    PAYMENTS_TRUST,
-  ],
   format: [
     { label: 'Full name', value: 'Japanese-Language Proficiency Test' },
     { label: 'Run by', value: 'The Japan Foundation and Japan Educational Exchanges and Services (JEES)' },
@@ -475,21 +543,44 @@ export const JLPT_PAGE: ExamPage = {
     'To pass you need two things: 80 points overall, and at least the sectional pass mark in each part — 38 in language knowledge and reading, 19 in listening. A strong reading score cannot carry a listening score below 19, and missing any section fails the test.',
     'That is why the two halves need practising separately. Vocabulary and grammar build quickly with drills; listening only improves by hearing Japanese at speed, so every listening question on Prepyo plays Japanese audio rather than showing a script.',
   ],
+  scene: 'jp',
+  phone: 'jlpt',
+  goal: { value: '80', label: 'Points out of 180 to pass N5, with at least 38 in language and reading and 19 in listening.' },
+  testDay: [
+    {
+      total: '90 minutes for N5',
+      unit: 'min',
+      parts: [
+        { name: 'Vocabulary', size: 20, detail: 'Kanji, word meaning and use' },
+        { name: 'Grammar & reading', size: 40, detail: 'Particles, sentence order, short texts' },
+        { name: 'Listening', size: 30, detail: 'Conversations and quick replies' },
+      ],
+    },
+  ],
+  sample: {
+    task: 'Vocabulary: Kanji reading',
+    lang: 'ja',
+    instruction: 'How do you read the underlined word?',
+    question: 'あしたは [学校] へ いきません。',
+    options: ['がくこう', 'がっこう', 'がこう', 'がっこ'],
+    answer: 1,
+    why: '学 is read がく and 校 is read こう. Together the く becomes a small っ: がっこう, “school”. The sentence means “I am not going to school tomorrow.”',
+  },
   taskTypes: [
-    { skill: 'reading', name: 'Kanji reading', blurb: 'Choose how the underlined kanji is read in hiragana.' },
-    { skill: 'reading', name: 'Word writing', blurb: 'Choose how the underlined word, given in hiragana, is written.' },
-    { skill: 'reading', name: 'Word in context', blurb: 'Choose the word that fits the gap in the sentence.' },
-    { skill: 'reading', name: 'Same meaning', blurb: 'Choose the sentence that means the same as the one given.' },
-    { skill: 'reading', name: 'Grammar form', blurb: 'Choose the particle or grammar form that completes the sentence.' },
-    { skill: 'reading', name: 'Sentence order', blurb: 'Put four pieces of a sentence in order and choose the one that goes in the starred gap.' },
-    { skill: 'reading', name: 'Text grammar', blurb: 'Fill the gaps in a short text so it reads correctly from start to finish.' },
-    { skill: 'reading', name: 'Short passage', blurb: 'Read a short text, such as a note or message, and answer a question about it.' },
-    { skill: 'reading', name: 'Longer passage', blurb: 'Read a longer text about daily life and answer questions on it.' },
-    { skill: 'reading', name: 'Information search', blurb: 'Find the one piece of information you need in a notice, timetable or leaflet.' },
-    { skill: 'listening', name: 'Task listening', blurb: 'Listen to a conversation and choose what the speaker will do next.' },
-    { skill: 'listening', name: 'Key point listening', blurb: 'Listen for one key point, such as a reason or a time, and choose it.' },
-    { skill: 'listening', name: 'What do you say', blurb: 'Look at a picture of a situation and choose what you would say in it.' },
-    { skill: 'listening', name: 'Quick response', blurb: 'Hear a short line and choose the right reply straight away.' },
+    { skill: 'reading', name: 'Kanji reading', look: 'mark', blurb: 'Choose how the underlined kanji is read in hiragana.' },
+    { skill: 'reading', name: 'Word writing', look: 'mark', blurb: 'Choose how the underlined word, given in hiragana, is written.' },
+    { skill: 'reading', name: 'Word in context', look: 'gaps', blurb: 'Choose the word that fits the gap in the sentence.' },
+    { skill: 'reading', name: 'Same meaning', look: 'choice', blurb: 'Choose the sentence that means the same as the one given.' },
+    { skill: 'reading', name: 'Grammar form', look: 'gaps', blurb: 'Choose the particle or grammar form that completes the sentence.' },
+    { skill: 'reading', name: 'Sentence order', look: 'order', blurb: 'Put four pieces of a sentence in order and choose the one that goes in the starred gap.' },
+    { skill: 'reading', name: 'Text grammar', look: 'gaps', blurb: 'Fill the gaps in a short text so it reads correctly from start to finish.' },
+    { skill: 'reading', name: 'Short passage', look: 'choice', blurb: 'Read a short text, such as a note or message, and answer a question about it.' },
+    { skill: 'reading', name: 'Longer passage', look: 'choice', blurb: 'Read a longer text about daily life and answer questions on it.' },
+    { skill: 'reading', name: 'Information search', look: 'mark', blurb: 'Find the one piece of information you need in a notice, timetable or leaflet.' },
+    { skill: 'listening', name: 'Task listening', look: 'talk', blurb: 'Listen to a conversation and choose what the speaker will do next.' },
+    { skill: 'listening', name: 'Key point listening', look: 'choice', blurb: 'Listen for one key point, such as a reason or a time, and choose it.' },
+    { skill: 'listening', name: 'What do you say', look: 'talk', blurb: 'Look at a picture of a situation and choose what you would say in it.' },
+    { skill: 'listening', name: 'Quick response', look: 'talk', blurb: 'Hear a short line and choose the right reply straight away.' },
   ],
   prepBlocks: [
     {
@@ -522,7 +613,7 @@ export const JLPT_PAGE: ExamPage = {
     {
       question: 'Which JLPT levels does Prepyo cover?',
       answer:
-        'N5, the first level. Every N5 question type has its own practice set. Higher levels are not covered yet.',
+        'N5 and N4. Both have practice by question type and full mock tests with Japanese audio. N3, N2 and N1 are not covered yet.',
     },
     {
       question: 'How is JLPT N5 scored, and what is the pass mark?',
@@ -542,7 +633,7 @@ export const JLPT_PAGE: ExamPage = {
     {
       question: 'Is JLPT practice free on Prepyo?',
       answer:
-        'You can start free with a few practice questions a day. EPS-TOPIK & JLPT Premium adds unlimited JLPT practice and Help in English on every question.',
+        'You can start free with a few practice questions a day. EPS-TOPIK & JLPT Premium adds unlimited JLPT practice, unlimited mock tests and Help in English on every question.',
     },
   ],
 };
@@ -573,12 +664,6 @@ export const FRENCH_PAGE: ExamPage = {
   primaryCta: { label: 'Take the free level check', href: appUrl('/') },
   testOwner: 'France Éducation international (TCF) and CCI Paris Île-de-France (TEF)',
   mockup: { tag: 'NCLC 7', label: 'Level estimate', value: 'B2', lines: ['Writing: B2', 'Speaking: B2'] },
-  trust: [
-    { icon: 'lucide:gauge', label: 'Free level check in all four skills' },
-    { icon: 'lucide:mic', label: 'Writing and speaking marked by AI' },
-    { icon: 'lucide:languages', label: 'Help in English' },
-    { icon: 'lucide:credit-card', label: 'Pay by card, PayPal, Apple Pay or Google Pay' },
-  ],
   format: [
     { label: 'Used for', value: 'Economic immigration to Canada and Canadian citizenship' },
     { label: 'Run by', value: 'TCF: France Éducation international. TEF: CCI Paris Île-de-France' },
@@ -593,21 +678,58 @@ export const FRENCH_PAGE: ExamPage = {
     'Canada reads both tests through one scale, the NCLC (Niveaux de compétence linguistique canadiens). Each skill gets its own NCLC level, and the levels are not averaged.',
     'For the Federal Skilled Worker Program, IRCC asks for at least NCLC 7 in all four skills in your first official language. On TCF Canada that is 458 in listening, 453 in reading, and 10 in both writing and speaking.',
   ],
+  scene: 'ca',
+  phone: 'tcf',
+  goal: { value: 'NCLC 7', label: 'What the Federal Skilled Worker Program asks for, in each of the four skills.' },
+  testDay: [
+    {
+      name: 'TCF Canada',
+      total: '2 hours 47 minutes',
+      unit: 'min',
+      parts: [
+        { name: 'Listening', size: 35, detail: '39 questions' },
+        { name: 'Reading', size: 60, detail: '39 questions' },
+        { name: 'Writing', size: 60, detail: '3 tasks' },
+        { name: 'Speaking', size: 12, detail: '3 tasks' },
+      ],
+    },
+    {
+      name: 'TEF Canada',
+      total: '2 hours 55 minutes',
+      unit: 'min',
+      parts: [
+        { name: 'Listening', size: 40, detail: '40 questions' },
+        { name: 'Reading', size: 60, detail: '40 questions' },
+        { name: 'Writing', size: 60, detail: '2 sections' },
+        { name: 'Speaking', size: 15, detail: '2 sections' },
+      ],
+    },
+  ],
+  sample: {
+    task: 'Reading: a short notice',
+    lang: 'fr',
+    instruction: 'Read the notice and answer the question.',
+    passage: 'La bibliothèque sera fermée lundi. Vous pouvez déposer vos livres dans la boîte près de l’entrée.',
+    question: 'Que peut-on faire lundi ?',
+    options: ['Emprunter un livre', 'Lire sur place', 'S’inscrire', 'Rendre un livre'],
+    answer: 3,
+    why: 'The library is closed, but books can go in the box by the entrance. “Déposer vos livres” means handing them back: “rendre un livre”.',
+  },
   taskTypes: [
-    { skill: 'listening', name: 'TCF Listening', timing: '35 mins', blurb: 'Thirty-nine multiple-choice questions, each with four choices.' },
-    { skill: 'reading', name: 'TCF Reading', timing: '60 mins', blurb: 'Thirty-nine multiple-choice questions, each with four choices.' },
-    { skill: 'writing', name: 'TCF Writing Task 1', timing: '60 mins for all three tasks', blurb: 'Write a short message of 60 to 120 words.' },
-    { skill: 'writing', name: 'TCF Writing Task 2', timing: '60 mins for all three tasks', blurb: 'Tell an experience and give your opinion in 120 to 150 words.' },
-    { skill: 'writing', name: 'TCF Writing Task 3', timing: '60 mins for all three tasks', blurb: 'Sum up two opposite views, then give your own, in 120 to 180 words.' },
-    { skill: 'speaking', name: 'TCF Speaking Task 1', timing: '2 mins', blurb: 'An interview about you, with no time to prepare.' },
-    { skill: 'speaking', name: 'TCF Speaking Task 2', timing: '5½ mins', blurb: 'A role-play: prepare for two minutes, then ask questions to get information.' },
-    { skill: 'speaking', name: 'TCF Speaking Task 3', timing: '4½ mins', blurb: 'Give and defend your opinion on a question, with no time to prepare.' },
-    { skill: 'listening', name: 'TEF Listening', timing: '40 mins', blurb: 'Forty multiple-choice questions. A wrong answer costs nothing.' },
-    { skill: 'reading', name: 'TEF Reading', timing: '60 mins', blurb: 'Forty multiple-choice questions. A wrong answer costs nothing.' },
-    { skill: 'writing', name: 'TEF Writing Section A', timing: '25 mins', blurb: 'Continue a news article in at least 80 words.' },
-    { skill: 'writing', name: 'TEF Writing Section B', timing: '35 mins', blurb: 'Give and justify your point of view in at least 200 words.' },
-    { skill: 'speaking', name: 'TEF Speaking Section A', timing: '5 mins', blurb: 'Ask questions to get the information you need.' },
-    { skill: 'speaking', name: 'TEF Speaking Section B', timing: '10 mins', blurb: 'Present an advert and convince a friend who has objections.' },
+    { skill: 'listening', name: 'TCF Listening', look: 'choice', timing: '35 mins', blurb: 'Thirty-nine multiple-choice questions, each with four choices.' },
+    { skill: 'reading', name: 'TCF Reading', look: 'choice', timing: '60 mins', blurb: 'Thirty-nine multiple-choice questions, each with four choices.' },
+    { skill: 'writing', name: 'TCF Writing Task 1', look: 'write', timing: '60 mins for all three tasks', blurb: 'Write a short message of 60 to 120 words.' },
+    { skill: 'writing', name: 'TCF Writing Task 2', look: 'write', timing: '60 mins for all three tasks', blurb: 'Tell an experience and give your opinion in 120 to 150 words.' },
+    { skill: 'writing', name: 'TCF Writing Task 3', look: 'write', timing: '60 mins for all three tasks', blurb: 'Sum up two opposite views, then give your own, in 120 to 180 words.' },
+    { skill: 'speaking', name: 'TCF Speaking Task 1', look: 'talk', timing: '2 mins', blurb: 'An interview about you, with no time to prepare.' },
+    { skill: 'speaking', name: 'TCF Speaking Task 2', look: 'talk', timing: '5½ mins', blurb: 'A role-play: prepare for two minutes, then ask questions to get information.' },
+    { skill: 'speaking', name: 'TCF Speaking Task 3', look: 'speak', timing: '4½ mins', blurb: 'Give and defend your opinion on a question, with no time to prepare.' },
+    { skill: 'listening', name: 'TEF Listening', look: 'choice', timing: '40 mins', blurb: 'Forty multiple-choice questions. A wrong answer costs nothing.' },
+    { skill: 'reading', name: 'TEF Reading', look: 'choice', timing: '60 mins', blurb: 'Forty multiple-choice questions. A wrong answer costs nothing.' },
+    { skill: 'writing', name: 'TEF Writing Section A', look: 'write', timing: '25 mins', blurb: 'Continue a news article in at least 80 words.' },
+    { skill: 'writing', name: 'TEF Writing Section B', look: 'write', timing: '35 mins', blurb: 'Give and justify your point of view in at least 200 words.' },
+    { skill: 'speaking', name: 'TEF Speaking Section A', look: 'talk', timing: '5 mins', blurb: 'Ask questions to get the information you need.' },
+    { skill: 'speaking', name: 'TEF Speaking Section B', look: 'talk', timing: '10 mins', blurb: 'Present an advert and convince a friend who has objections.' },
   ],
   prepBlocks: [
     {

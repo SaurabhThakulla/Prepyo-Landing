@@ -1,0 +1,64 @@
+---
+import { asset } from '@/consts';
+
+/**
+ * A pencil sketch of a place, `/images/sketch-<place>.webp`, filling its positioned
+ * parent and drawn in the current `--primary`.
+ */
+interface Props {
+  place: string;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const { place, loading = 'eager', class: className } = Astro.props;
+---
+
+<div class:list={['sketch', className]} aria-hidden="true">
+  <img
+    src={asset(`/images/sketch-${place}.webp`)}
+    srcset={`${asset(`/images/sketch-${place}-1100.webp`)} 1100w, ${asset(`/images/sketch-${place}.webp`)} 1920w`}
+    sizes="(max-width: 639px) 550px, 100vw"
+    alt=""
+    loading={loading}
+    decoding="async"
+  />
+</div>
+
+<style>
+  /* The files are grey pencil on white. The layer on top turns the pencil into the
+     page's colour, and the blend drops the white; the dark theme inverts both. */
+  .sketch {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    mix-blend-mode: multiply;
+  }
+
+  .sketch img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  .sketch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: hsl(var(--primary));
+    mix-blend-mode: screen;
+  }
+
+  :global(.dark) .sketch {
+    mix-blend-mode: screen;
+  }
+
+  :global(.dark) .sketch img {
+    filter: invert(1);
+  }
+
+  :global(.dark) .sketch::after {
+    mix-blend-mode: multiply;
+  }
+</style>

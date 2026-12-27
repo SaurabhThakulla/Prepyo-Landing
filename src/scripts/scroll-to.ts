@@ -19,6 +19,10 @@ export function scrollToSection(id: string): void {
  * The links are bare fragments rather than `/#some-id` so they keep working
  * under a sub-path deploy like GitHub Pages, where "/" is not this site.
  *
+ * A link to a home page section stays on this page when it has that section too,
+ * so "Pricing" on an exam page shows that exam's plans. A link to a whole page can
+ * ask for the same with `data-section`: "Blog" shows the exam's own guides.
+ *
  * `selector` narrows which anchors are claimed, so a caller that already
  * handles some of them itself can leave those alone.
  */
@@ -27,6 +31,10 @@ export function bindSectionLinks(
   onNavigate?: () => void,
   selector = 'a[href^="#"]',
 ): void {
+  root.querySelectorAll<HTMLAnchorElement>('a[href*="#"], a[data-section]').forEach(link => {
+    const id = link.dataset.section ?? link.hash.slice(1);
+    if (link.host === location.host && document.getElementById(id)) link.setAttribute('href', `#${id}`);
+  });
   root.querySelectorAll<HTMLAnchorElement>(selector).forEach(link => {
     link.addEventListener('click', event => {
       event.preventDefault();

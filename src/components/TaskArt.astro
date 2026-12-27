@@ -1,0 +1,117 @@
+---
+import type { TaskLook } from '@/data/exam-pages';
+
+/** A small drawing of what the learner does in a task: speak, fill a gap, put lines in order… */
+interface Props {
+  look: TaskLook;
+}
+
+const { look } = Astro.props;
+const WAVE = [8, 16, 28, 20, 38, 26, 46, 30, 18, 34, 24, 12, 22, 10];
+---
+
+<svg viewBox="0 0 120 64" class="task-art" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {look === 'speak' && WAVE.map((h, i) => <path class={i < 9 ? 'on' : 'off'} stroke-width="4" d={`M${8 + i * 8} ${32 - h / 2}v${h}`} />)}
+  {look === 'read-aloud' && (
+    <>
+      <path class="off" stroke-width="4" d="M4 8h108M4 20h84" />
+      {WAVE.map((h, i) => <path class={i < 9 ? 'on' : 'off'} stroke-width="4" d={`M${8 + i * 8} ${46 - h / 3}v${h / 1.5}`} />)}
+    </>
+  )}
+  {look === 'talk' && (
+    <>
+      <path class="off-fill" d="M12 4h52a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H24l-10 8v-8h-2a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8Z" />
+      <path class="on-fill" d="M58 28h48a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8h-2v8l-10-8H58a8 8 0 0 1-8-8V36a8 8 0 0 1 8-8Z" />
+      <path class="paper" stroke-width="3.5" d="M62 38h40M62 45h26" />
+    </>
+  )}
+  {look === 'write' && (
+    <>
+      <path class="off" stroke-width="4" d="M4 10h100M4 24h88M4 38h104" />
+      <path class="on" stroke-width="4" d="M4 52h44" />
+      <path class="on" stroke-width="3" d="M58 44v16" />
+    </>
+  )}
+  {look === 'gaps' && (
+    <>
+      <path class="off" stroke-width="4" d="M4 12h34M84 12h28M4 32h62M4 52h18M68 52h44" />
+      <rect class="on-fill" x="46" y="3" width="30" height="18" rx="5" />
+      <rect class="on dash" x="74" y="23" width="38" height="18" rx="5" stroke-width="2.5" />
+      <rect class="on dash" x="30" y="43" width="30" height="18" rx="5" stroke-width="2.5" />
+    </>
+  )}
+  {look === 'choice' && (
+    <>
+      <circle class="off" cx="11" cy="10" r="6" stroke-width="3" /><circle class="on-fill" cx="11" cy="32" r="7.5" /><circle class="off" cx="11" cy="54" r="6" stroke-width="3" />
+      <path class="off" stroke-width="4" d="M30 10h62M30 54h50" /><path class="on" stroke-width="4" d="M30 32h80" />
+      <path class="paper" stroke-width="2.5" d="m7.5 32 2.5 2.5 4.5-5" />
+    </>
+  )}
+  {look === 'multi' && (
+    <>
+      <rect class="on-fill" x="4" y="3" width="15" height="15" rx="4" /><rect class="off" x="5.5" y="26" width="12" height="12" rx="3" stroke-width="3" /><rect class="on-fill" x="4" y="46" width="15" height="15" rx="4" />
+      <path class="on" stroke-width="4" d="M30 10h72M30 54h80" /><path class="off" stroke-width="4" d="M30 32h54" />
+      <path class="paper" stroke-width="2.5" d="m8 10.5 2.5 2.5 4.5-5M8 53.500l2.5 2.5 4.5-5" />
+    </>
+  )}
+  {look === 'order' && (
+    <>
+      <rect class="off-fill" x="4" y="4" width="76" height="15" rx="5" /><rect class="on-fill" x="16" y="24" width="76" height="15" rx="5" /><rect class="off-fill" x="4" y="44" width="76" height="15" rx="5" />
+      <path class="on" stroke-width="3" d="M107 12v40M101 18l6-7 6 7M101 46l6 7 6-7" />
+    </>
+  )}
+  {look === 'match' && (
+    <>
+      <path class="on" stroke-width="3" d="M42 11c18 0 18 21 36 21M42 32c18 0 18-21 36-21" /><path class="off" stroke-width="3" d="M42 53h36" />
+      <rect class="off-fill" x="4" y="4" width="36" height="14" rx="5" /><rect class="off-fill" x="4" y="25" width="36" height="14" rx="5" /><rect class="off-fill" x="4" y="46" width="36" height="14" rx="5" />
+      <rect class="on-fill" x="80" y="4" width="36" height="14" rx="5" /><rect class="on-fill" x="80" y="25" width="36" height="14" rx="5" /><rect class="off-fill" x="80" y="46" width="36" height="14" rx="5" />
+    </>
+  )}
+  {look === 'picture' && (
+    <>
+      <rect class="off" x="4" y="4" width="50" height="56" rx="7" stroke-width="3" /><circle class="off-fill" cx="19" cy="20" r="6" /><path class="off" stroke-width="3" d="m8 52 14-15 9 9 8-11 11 14" />
+      <rect class="on" x="64" y="4" width="50" height="56" rx="7" stroke-width="3.5" /><circle class="on-fill" cx="98" cy="20" r="6" /><path class="on" stroke-width="3" d="m69 52 12-19 10 12 6-7 12 14" />
+    </>
+  )}
+  {look === 'chart' && (
+    <>
+      <path class="off" stroke-width="3" d="M6 4v54h108" />
+      <rect class="off-fill" x="16" y="34" width="15" height="19" rx="3" /><rect class="on-fill" x="39" y="20" width="15" height="33" rx="3" /><rect class="off-fill" x="62" y="28" width="15" height="25" rx="3" /><rect class="on-fill" x="85" y="7" width="15" height="46" rx="3" />
+    </>
+  )}
+  {look === 'mark' && (
+    <>
+      <rect class="on-soft" x="36" y="1" width="38" height="18" rx="5" /><rect class="on-soft" x="58" y="43" width="32" height="18" rx="5" />
+      <path class="off" stroke-width="4" d="M4 10h24M84 10h28M4 31h104M4 52h46M98 52h14" /><path class="on" stroke-width="4" d="M43 10h24M65 52h18" />
+    </>
+  )}
+  {look === 'labels' && (
+    <>
+      <path class="off" stroke-width="3" d="M4 20h72M4 44h72M28 4v56M54 4v56" />
+      <circle class="on-fill" cx="41" cy="32" r="7" /><path class="on" stroke-width="3" d="M50 32h28" />
+      <rect class="on dash" x="80" y="22" width="36" height="20" rx="5" stroke-width="2.5" />
+    </>
+  )}
+  {look === 'verdict' && (
+    <>
+      <path class="off" stroke-width="4" d="M4 8h108M4 22h70" />
+      <rect class="on-fill" x="2" y="38" width="34" height="22" rx="11" /><rect class="off" x="44" y="39.5" width="31" height="19" rx="9.5" stroke-width="3" /><rect class="off" x="84" y="39.5" width="31" height="19" rx="9.5" stroke-width="3" />
+      <path class="paper" stroke-width="3" d="m13 49 4 4 8-8" /><path class="off" stroke-width="3" d="m56 45.5 7 7m0-7-7 7M95 49h9" />
+    </>
+  )}
+</svg>
+
+<style>
+  .task-art {
+    height: 4rem;
+    width: 7.5rem;
+  }
+
+  .on { stroke: hsl(var(--primary)); }
+  .on-fill { fill: hsl(var(--primary)); }
+  .on-soft { fill: hsl(var(--primary) / 0.2); }
+  .off { stroke: hsl(var(--foreground) / 0.2); }
+  .off-fill { fill: hsl(var(--foreground) / 0.14); }
+  .paper { stroke: hsl(var(--primary-foreground)); }
+  .dash { stroke-dasharray: 5 5; }
+</style>

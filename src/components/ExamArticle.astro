@@ -1,18 +1,20 @@
 ---
 import { Icon } from 'astro-icon/components';
-import Button from '@/components/Button.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import FAQSection from '@/components/FAQSection.astro';
+import GuideList from '@/components/GuideList.astro';
 import SubscriptionSection from '@/components/SubscriptionSection.astro';
 import Hero from '@/components/Hero.astro';
-import SectionHeading from '@/components/SectionHeading.astro';
-import { EXACT_PLANS, FRENCH_PLANS } from '@/data/pricing';
-import ProblemSection from '@/components/ProblemSection.astro';
-import { asset } from '@/consts';
-import type { ExamPage, Skill, TaskType } from '@/data/exam-pages';
+import TaskArt from '@/components/TaskArt.astro';
+import { ASIA_PLANS, ELITE_PLANS, EXACT_PLANS, FRENCH_PLANS } from '@/data/pricing';
+import { asset, SHOT_THEMES } from '@/consts';
+import type { ExamPage, Skill } from '@/data/exam-pages';
 
 /**
  * The shared layout for each exam's own page (PTE, IELTS, TCF & TEF, EPS-TOPIK, JLPT).
+ *
+ * Each exam brings its own place, colour, sample question and test-day chart.
+ * The colour is `--primary` for everything inside, set per exam in the styles below.
  *
  * The H1 comes straight from the page data and carries the exam's name, which
  * is what a search engine reads as the page's topic; the FAQ holds the plain
@@ -23,15 +25,15 @@ interface Props {
 }
 
 const { page } = Astro.props;
-const isPte = page.exam === 'PTE';
 const isEps = page.exam === 'EPS_TOPIK';
 const isJlpt = page.exam === 'JAPANESE';
 const isFrench = page.exam === 'FRENCH';
-// EPS-TOPIK and JLPT: multiple choice only, no full mock, and their own cheaper Premium.
+// EPS-TOPIK and JLPT: multiple choice only, and their own cheaper Premium.
 const isAsia = isEps || isJlpt;
 
 // The exam's name is the highlighted half of the H1.
-const h1Rest = page.h1.startsWith(page.name) ? page.h1.slice(page.name.length) : null;
+// "Nepal" in it becomes the visitor's own country (see fillCountry in Layout.astro).
+const h1Rest = page.h1.slice(page.name.length).split(/(Nepal)/);
 
 const heroNote = isEps
   ? 'Practice questions and the Learn Korean course are free.'
@@ -42,424 +44,502 @@ const heroNote = isEps
       : 'Your first full mock test is free.';
 const fromPrice = [...EXACT_PLANS, ...FRENCH_PLANS].find(plan => plan.id === (isFrench ? 'french_monthly' : isAsia ? 'elite_asia' : 'elite'))!.priceNPR;
 // The dashboard as a learner of this exam sees it; the default capture is IELTS.
-const shot = isPte ? 'hero-dashboard-pte' : isEps ? 'hero-dashboard-eps' : isJlpt ? 'hero-dashboard-jlpt' : isFrench ? 'hero-dashboard-french' : 'hero-dashboard';
-const shotAlt = `The Prepyo dashboard for ${page.name} on a laptop: questions practised in each skill and the active plan.`;
+const shot = { PTE: 'hero-dashboard-pte', EPS_TOPIK: 'hero-dashboard-eps', JAPANESE: 'hero-dashboard-jlpt', FRENCH: 'hero-dashboard-french' }[page.exam as string] ?? 'hero-dashboard';
+const shotAlt = `The Prepyo dashboard for ${page.name} on a laptop: today’s vocabulary and the active plan.`;
 
-const SKILL_TABS: { id: Skill; label: string }[] = [
-  { id: 'speaking', label: 'Speaking' },
-  { id: 'writing', label: 'Writing' },
-  { id: 'reading', label: 'Reading' },
-  { id: 'listening', label: 'Listening' },
+// The chart already shows each section and its length, so those facts are not listed twice.
+const inChart = page.testDay[0].unit === 'min' ? /^(listening|reading|writing|speaking)$|length$|sections$/i : /^structure$/i;
+const facts = page.format.filter(({ label }) => !inChart.test(label));
+
+const SKILLS: { id: Skill; label: string; icon: string }[] = [
+  { id: 'speaking', label: 'Speaking', icon: 'lucide:mic' },
+  { id: 'writing', label: 'Writing', icon: 'lucide:pen-line' },
+  // The JLPT's vocabulary and grammar items are filed under reading.
+  { id: 'reading', label: isJlpt ? 'Vocabulary, grammar and reading' : 'Reading', icon: 'lucide:book-open' },
+  { id: 'listening', label: 'Listening', icon: 'lucide:headphones' },
 ];
+const skills = SKILLS.map(skill => ({ ...skill, tasks: page.taskTypes.filter(task => task.skill === skill.id) })).filter(skill => skill.tasks.length > 0);
 
-// Each task card's skill colour: the dot by its label and the faint glow in its corner.
-const SKILL_TONE: Record<string, { dot: string; glow: string }> = {
-  speaking: { dot: 'bg-emerald-500', glow: 'bg-emerald-500/15' },
-  writing: { dot: 'bg-amber-500', glow: 'bg-amber-500/15' },
-  reading: { dot: 'bg-sky-500', glow: 'bg-sky-500/15' },
-  listening: { dot: 'bg-purple-500', glow: 'bg-purple-500/15' },
+// Rows of up to `most` cards as even as they can be (7 is 4 + 3), so no row is left with a hole.
+// Returns each card's width out of 12 columns.
+const spans = (count: number, most: number) => {
+  const rows = Math.ceil(count / most);
+  return Array.from({ length: rows }, (_, row) => Math.floor(count / rows) + (row < count % rows ? 1 : 0)).flatMap(size => Array(size).fill(12 / size));
 };
 
-// An icon for each at-a-glance fact, picked by what its label is about.
-function formatIcon(label: string) {
-  const l = label.toLowerCase();
-  const pairs: [string, string][] = [
-    ['full name', 'lucide:id-card'], ['run by', 'lucide:landmark'], ['used for', 'lucide:briefcase'],
-    ['delivery', 'lucide:monitor'], ['structure', 'lucide:layers'], ['levels', 'lucide:layers'],
-    ['sections', 'lucide:layout-list'], ['questions', 'lucide:list-checks'], ['length', 'lucide:clock'],
-    ['listening', 'lucide:headphones'], ['reading', 'lucide:book-open'], ['writing', 'lucide:pen-line'],
-    ['speaking', 'lucide:mic'], ['result', 'lucide:zap'], ['target', 'lucide:target'],
-    ['pass', 'lucide:circle-check'], ['selection', 'lucide:trophy'], ['score', 'lucide:award'],
-  ];
-  return pairs.find(([key]) => l.includes(key))?.[1] ?? 'lucide:info';
-}
-
-function getTaskMeta(task: TaskType) {
-  const meta = guessTaskMeta(task.name, task.skill);
-  // EPS-TOPIK and JLPT are all four-option multiple choice, and the per-task
-  // timings above are PTE and IELTS figures.
-  if (isAsia) return { ...meta, timing: '', badge: 'Multiple choice' };
-  return task.timing === undefined ? meta : { ...meta, timing: task.timing };
-}
-
-function guessTaskMeta(name: string, skill?: Skill) {
-  const n = name.toLowerCase();
-  if (skill === 'speaking' || (!skill && (n.includes('speaking') || n.includes('read aloud') || n.includes('repeat') || n.includes('describe image') || n.includes('re-tell')))) {
-    return {
-      category: 'speaking',
-      label: 'Speaking',
-      icon: 'lucide:mic',
-      colorText: 'text-emerald-600 dark:text-emerald-400',
-      colorBg: 'bg-emerald-500/10',
-      colorBorder: 'group-hover:border-emerald-500/40',
-      timing: n.includes('read aloud') ? '35–40s' : (n.includes('repeat') ? '15s' : '40s'),
-      badge: isPte ? 'Acoustic Scoring' : 'Parts 1–3',
-    };
-  }
-  if (skill === 'writing' || (!skill && (n.includes('writing') || n.includes('essay') || n.includes('summarize written')))) {
-    return {
-      category: 'writing',
-      label: 'Writing',
-      icon: 'lucide:file-edit',
-      colorText: 'text-amber-600 dark:text-amber-400',
-      colorBg: 'bg-amber-500/10',
-      colorBorder: 'group-hover:border-amber-500/40',
-      timing: n.includes('task 1') ? '20 mins' : (n.includes('essay') ? '20–40 mins' : '10 mins'),
-      badge: isPte ? 'Rubric Scored' : 'Task 1 & 2',
-    };
-  }
-  if (skill === 'reading' || (!skill && (n.includes('reading') || n.includes('true') || n.includes('heading') || n.includes('re-order')))) {
-    return {
-      category: 'reading',
-      label: 'Reading',
-      icon: 'lucide:book-open',
-      colorText: 'text-sky-600 dark:text-sky-400',
-      colorBg: 'bg-sky-500/10',
-      colorBorder: 'group-hover:border-sky-500/40',
-      timing: '2–3 mins',
-      badge: 'Speed & Logic',
-    };
-  }
-  return {
-    category: 'listening',
-    label: 'Listening',
-    icon: 'lucide:headphones',
-    colorText: 'text-purple-600 dark:text-purple-400',
-    colorBg: 'bg-purple-500/10',
-    colorBorder: 'group-hover:border-purple-500/40',
-    timing: n.includes('dictation') ? '1 min' : '10 mins',
-    badge: 'Audio Drill',
-  };
-}
+const { sample } = page;
+// `[…]` is underlined and `___` is a gap.
+const questionParts = sample.question.split(/(\[.*?\]|___)/);
 ---
 
-<Hero lead={page.standfirst} primaryCta={page.primaryCta} secondaryCta={{ href: '#blueprint', label: 'See how it works' }} note={heroNote} fromPrice={fromPrice} shot={shot} shotAlt={shotAlt} region={isFrench ? 'ca' : 'np'}>
-  {h1Rest !== null ? <><span class="text-primary">{page.name}</span>{h1Rest}</> : page.h1}
-</Hero>
+<div class="exam" data-exam={page.exam}>
+  <Hero lead={page.standfirst} primaryCta={page.primaryCta} secondaryCta={{ href: '#try', label: 'Try a question' }} note={heroNote} fromPrice={fromPrice} shot={shot} shotAlt={shotAlt} region={page.scene}>
+    <span class="text-primary">{page.name}</span>{h1Rest.map(part => part === 'Nepal' ? <span data-country>Nepal</span> : part)}
+  </Hero>
 
-<div class="w-full lg:max-w-[80vw] 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-<article class="mx-auto w-full max-w-6xl">
-  {/* Breadcrumb and the four promises, as one strip under the hero. */}
-  <div class="space-y-5 pt-2">
+  <div class="wrap pt-2">
     <Breadcrumbs
       trail={[
         { name: 'Home', href: asset('/') },
         { name: page.name },
       ]}
     />
-    <ul class="grid grid-cols-2 lg:grid-cols-4 rounded-2xl border border-border bg-card">
-      {
-        page.trust.map(({ icon, label }, i) => (
-          <li class:list={[
-            'flex items-center gap-3 p-4 sm:p-5 border-border',
-            i % 2 === 1 && 'border-l',
-            i >= 2 && 'border-t lg:border-t-0',
-            i === 2 && 'lg:border-l',
-          ]}>
-            <span class="w-9 h-9 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-              <Icon name={icon} class="w-4 h-4" />
-            </span>
-            <span class="text-xs sm:text-sm font-semibold text-foreground leading-snug">{label}</span>
-          </li>
-        ))
-      }
-    </ul>
   </div>
 
-  {/* At a glance: one spec sheet, each fact with an icon for what it is. */}
-  <section id="blueprint" class="py-16 sm:py-24 scroll-mt-24">
-    <SectionHeading
-      eyebrow="Test format"
-      eyebrowIcon="lucide:clipboard-list"
-      title={`${page.name} at a glance`}
-      description={`The test format as published by ${page.testOwner}.`}
-    />
-    <div class="rounded-3xl border border-border bg-gradient-to-b from-primary/[0.06] to-transparent p-2 sm:p-3">
-      <dl class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-        {
-          page.format.map(({ label, value }, i) => {
-            // The last fact stretches over whatever its row has left, so the sheet never ends on a hole.
-            const last = i === page.format.length - 1;
-            const n = page.format.length;
-            return (
-              <div class:list={[
-                'flex items-start gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm',
-                last && n % 2 === 1 && 'sm:col-span-2',
-                last && (n % 3 === 0 ? 'lg:col-span-1' : n % 3 === 1 ? 'lg:col-span-3' : 'lg:col-span-2'),
-              ]}>
-                <span class="w-10 h-10 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                  <Icon name={formatIcon(label)} class="w-5 h-5" />
-                </span>
-                <div>
-                  <dt class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{label}</dt>
-                  <dd class="mt-1 text-sm sm:text-base font-semibold text-foreground leading-snug">{value}</dd>
-                </div>
-              </div>
-            );
-          })
-        }
-      </dl>
-    </div>
-  </section>
-
-  {page.chartMode && <ProblemSection mode={page.chartMode} />}
-
-  {/* Every task type, filterable by skill. */}
-  <section class="py-16 sm:py-24" data-task-explorer>
-    <SectionHeading
-      eyebrow="Task types"
-      eyebrowIcon="lucide:list-checks"
-      title={`Practise all ${page.taskTypes.length} task types`}
-      description="Each task type is practised on its own, in the format the real test uses, with feedback the moment you answer."
-    />
-
-    {/* Only the skills this exam actually tests — EPS-TOPIK and JLPT have no speaking or writing. */}
-    <div class="flex justify-center mb-10">
-      <div class="inline-flex items-center gap-1 p-1 rounded-full bg-muted/80 border border-border text-xs sm:text-sm font-semibold overflow-x-auto max-w-full">
-        <button type="button" class="px-4 py-1.5 rounded-full transition-all bg-background text-foreground shadow-sm" data-filter-tab="all">
-          All <span class="ml-1 text-muted-foreground/70">{page.taskTypes.length}</span>
-        </button>
-        {
-          SKILL_TABS.map(tab => ({ ...tab, count: page.taskTypes.filter(task => getTaskMeta(task).category === tab.id).length }))
-            .filter(tab => tab.count > 0)
-            .map(tab => (
-              <button type="button" class="px-4 py-1.5 rounded-full transition-all text-muted-foreground hover:text-foreground" data-filter-tab={tab.id}>
-                {tab.label} <span class="ml-1 opacity-60">{tab.count}</span>
-              </button>
-            ))
-        }
+  {/* One real-format question, answered on the spot. */}
+  <section id="try" class="wrap py-14 sm:py-20">
+    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <div>
+        <h2 class="title">Try one {page.name} question</h2>
+        <p class="lede">This is one of the {page.taskTypes.length} task types you will practise. Pick an answer and see why it is right or wrong.</p>
       </div>
-    </div>
-
-    {/* A carousel that moves left to right. The cards are rendered twice so the
-        track can loop seamlessly; the second copy is hidden from screen readers. */}
-    <div class="task-marquee -mx-4 sm:mx-0" data-marquee tabindex="0" aria-label="Task types">
-      <div class="task-track flex w-max py-3" data-track>
-        {
-          [0, 1].map((copy) =>
-            page.taskTypes.map((task, index) => {
-              const meta = getTaskMeta(task);
-              const tone = SKILL_TONE[meta.category];
-              const total = String(page.taskTypes.length).padStart(2, '0');
-              return (
-                <div
-                  class="shrink-0 pr-4 sm:pr-5 w-[17rem] sm:w-[21rem]"
-                  style="display:flex"
-                  data-task-card
-                  data-task-cat={meta.category}
-                  data-copy={copy}
-                  aria-hidden={copy === 1 ? 'true' : undefined}
-                >
-                  <article class:list={['group relative w-full overflow-hidden rounded-[1.25rem] border border-border/80 bg-card p-6 flex flex-col transition-colors duration-300', meta.colorBorder]}>
-                    {/* A faint wash of the skill's colour in the corner, brighter on hover. */}
-                    <span class:list={['pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full blur-2xl opacity-60 transition-opacity duration-300 group-hover:opacity-100', tone.glow]} aria-hidden="true"></span>
-
-                    <div class="relative flex items-center justify-between text-xs">
-                      <span class="font-mono tabular-nums text-muted-foreground/70">
-                        <span class="text-foreground font-semibold">{String(index + 1).padStart(2, '0')}</span> / {total}
-                      </span>
-                      <span class="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
-                        <span class:list={['h-1.5 w-1.5 rounded-full', tone.dot]} aria-hidden="true"></span>
-                        {meta.label}
-                      </span>
-                    </div>
-
-                    <h3 class="relative mt-8 font-display text-lg sm:text-xl font-bold leading-snug tracking-tight text-foreground text-balance">{task.name}</h3>
-                    <p class="relative mt-2 text-sm text-muted-foreground leading-relaxed">{task.blurb}</p>
-
-                    {meta.timing && (
-                      <div class="relative mt-auto pt-6">
-                        <div class="flex items-center gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
-                          <Icon name="lucide:timer" class="w-3.5 h-3.5" />
-                          <span>{meta.timing}</span>
-                        </div>
-                      </div>
-                    )}
-                  </article>
-                </div>
-              );
-            })
-          )
-        }
-      </div>
-    </div>
-
-    <div class="mt-10 flex justify-center">
-      <Button href={page.primaryCta.href} size="lg" class="rounded-full font-bold text-sm px-7 h-12 shadow-lg shadow-primary/25">
-        <span>{page.primaryCta.label}</span>
-        <Icon name="lucide:arrow-right" class="w-4 h-4" />
-      </Button>
-    </div>
-  </section>
-
-  {/* What Prepyo adds on top of the practice, on a tinted band. */}
-  <section class="pb-16 sm:pb-24">
-    <div class="relative overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-sky-500/[0.06] via-card to-primary/[0.08] px-5 py-12 sm:px-10 sm:py-16">
-      <div class="pointer-events-none absolute -top-24 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" aria-hidden="true"></div>
-      <div class="relative">
-        <SectionHeading
-          eyebrow="What you get"
-          eyebrowIcon="lucide:sparkles"
-          title="Built to find your weak spots"
-          description="Everything you need to see where the marks are going, and spend your time there."
-        />
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {
-            page.prepBlocks.map((block, i) => (
-              <div class="group rounded-2xl border border-border bg-card/90 p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
-                <div class="flex items-center justify-between">
-                  <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-sky-500 text-white flex items-center justify-center shadow-md shadow-primary/25">
-                    <Icon name={block.icon} class="w-6 h-6" />
-                  </span>
-                  <span class="font-display text-2xl font-black text-primary/15 group-hover:text-primary/30 transition-colors">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                </div>
-                <h3 class="mt-5 font-display font-bold text-base text-foreground">{block.title}</h3>
-                <p class="mt-2 text-sm text-muted-foreground leading-relaxed">{block.body}</p>
-              </div>
-            ))
-          }
+      <div class="rounded-3xl border border-border bg-card p-5 shadow-xl shadow-primary/10 sm:p-8" data-sample data-answer={sample.answer}>
+        <p class="text-sm font-semibold text-primary">{sample.task}</p>
+        <p class="mt-1 text-base text-muted-foreground">{sample.instruction}</p>
+        {sample.passage && (
+          <p
+            lang={sample.lang}
+            class:list={[
+              'mt-5 rounded-2xl p-5 text-foreground',
+              isEps ? 'bg-amber-300 text-center font-display text-3xl font-extrabold !text-slate-950 sm:text-4xl' : 'bg-primary/[0.07] text-lg leading-relaxed',
+            ]}
+          >{sample.passage}</p>
+        )}
+        <p lang={sample.lang} class="mt-5 font-display text-xl font-bold leading-relaxed text-foreground sm:text-2xl">
+          {questionParts.map(part => part === '___' ? <span class="mx-1 inline-block w-20 border-b-[3px] border-primary align-baseline" role="img" aria-label="gap"></span> : part.startsWith('[') ? <u class="decoration-primary decoration-[3px] underline-offset-8">{part.slice(1, -1)}</u> : part)}
+        </p>
+        <div class:list={['mt-6 grid gap-3', sample.options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2']} role="group" aria-label="Answers">
+          {sample.options.map((option, i) => (
+            <button type="button" lang={sample.lang} class="option" data-option={i}>
+              <span>{option}</span>
+              <Icon name="lucide:check" class="option-right h-5 w-5" />
+              <Icon name="lucide:x" class="option-wrong h-5 w-5" />
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite">
+          <div class="mt-6 border-t border-border pt-5" data-result hidden>
+            <p class="font-display text-lg font-bold text-foreground" data-verdict></p>
+            <p class="mt-1 text-base leading-relaxed text-muted-foreground">{sample.why}</p>
+            <a href={page.primaryCta.href} class="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-primary hover:underline">
+              {page.primaryCta.label}
+              <Icon name="lucide:arrow-right" class="h-4 w-4" />
+            </a>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-</article>
-</div>
+  {/* The test in order and to scale, then the facts the chart does not show. */}
+  <section id="how-it-works" class="band">
+    <div class="wrap py-14 sm:py-20">
+      <h2 class="title">{page.name} test day</h2>
+      <p class="lede">
+        The format published by {page.testOwner}, drawn to scale by {page.testDay[0].unit === 'min' ? 'the minutes in each section' : 'the number of task types in each part'}.
+      </p>
+      <div class:list={['mt-10 grid gap-12', page.testDay.length > 1 && 'lg:grid-cols-2 lg:gap-16']}>
+        {page.testDay.map(test => {
+          const whole = test.parts.reduce((sum, part) => sum + part.size, 0);
+          let start = 0;
+          return (
+            <div>
+              <p class="font-display text-lg font-bold text-foreground">{test.name ? `${test.name}: ${test.total}` : test.total}</p>
+              <ol class="mt-5 space-y-5">
+                {test.parts.map(part => {
+                  const left = (start / whole) * 100;
+                  start += part.size;
+                  return (
+                    <li>
+                      <div class="flex items-baseline justify-between gap-4">
+                        <span class="font-bold text-foreground">{part.name}</span>
+                        <span class="shrink-0 text-sm font-semibold tabular-nums text-foreground">{part.shown ?? part.size} {test.unit}</span>
+                      </div>
+                      <div class="mt-2 h-5 rounded-full bg-primary/10" aria-hidden="true">
+                        <div class="h-full rounded-full bg-primary" style={`margin-left:${left}%;width:${(part.size / whole) * 100}%`}></div>
+                      </div>
+                      <p class="mt-2 text-sm text-muted-foreground">{part.detail}</p>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          );
+        })}
+      </div>
+      <dl class="mt-12 grid gap-x-10 border-t border-foreground/15 sm:grid-cols-2">
+        {facts.map(({ label, value }, i) => (
+          <div class:list={['border-b border-foreground/15 py-4 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-4', i === facts.length - 1 && i % 2 === 0 && 'sm:col-span-2']}>
+            <dt class="text-sm text-muted-foreground">{label}</dt>
+            <dd class="mt-0.5 font-semibold text-foreground sm:mt-0">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
 
-{
-  isFrench ? (
-    <SubscriptionSection
-      plans={FRENCH_PLANS}
-      currency="CAD"
-      heading="TCF & TEF Canada plans"
-      lead="Start free. Pay monthly or yearly by card, PayPal, Apple Pay or Google Pay. Plans renew automatically until you cancel."
-    />
-  ) : (
-    <SubscriptionSection />
-  )
-}
+  <section class="wrap py-14 sm:py-20">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <div>
+        <h2 class="title">How {page.name} is scored</h2>
+        <p class="goal mt-6 font-display text-primary">{page.goal.value}</p>
+        <p class="mt-3 max-w-[32ch] text-lg font-semibold leading-snug text-foreground">{page.goal.label}</p>
+      </div>
+      <div class="space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg sm:leading-relaxed lg:pt-2 2xl:text-xl 2xl:leading-relaxed">
+        {page.scoring.map(text => <p>{text}</p>)}
+      </div>
+    </div>
+  </section>
 
-<div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
-  <FAQSection faqs={page.faqs} title={`${page.name} Frequently Asked Questions`} />
+  {/* Every task type, a tab for each skill. Without JavaScript all of them are listed. */}
+  <section id="task-types" class="wrap border-t border-border py-14 sm:py-20">
+    <h2 class="title">Practise all {page.taskTypes.length} task types</h2>
+    <p class="lede !max-w-none">Each one on its own, in the format the real test uses, with feedback when you answer.</p>
+    <div class="skill-tabs mt-9" role="tablist" aria-label="Skills" hidden>
+      {skills.map(({ id, label, icon, tasks }, index) => (
+        <button type="button" role="tab" id={`tab-${id}`} aria-controls={`tasks-${id}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1} class="skill-tab">
+          <Icon name={icon} class="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
+          <span class="skill-name">{label}</span>
+          <span class="skill-count">{tasks.length}<span class="sr-only"> task types</span></span>
+        </button>
+      ))}
+    </div>
+    {skills.map(({ id, label, tasks }) => {
+      const two = spans(tasks.length, 2);
+      const four = spans(tasks.length, 4);
+      return (
+        <div id={`tasks-${id}`} class="skill-panel mt-8 sm:mt-6">
+          <h3 class="mb-4 font-display text-2xl font-bold text-foreground" data-skill-heading>{label}</h3>
+          <ul class="grid grid-cols-12 gap-3 sm:gap-4">
+            {tasks.map((task, index) => (
+              <li class="task-card" style={`--two: ${two[index]}; --four: ${four[index]}`}>
+                <TaskArt look={task.look} />
+                <div>
+                  <h4 class="font-display text-lg font-bold leading-snug text-foreground sm:text-xl">{task.name}</h4>
+                  <p class="mt-1.5 max-w-[56ch] text-base leading-relaxed text-foreground/75">{task.blurb}</p>
+                  {task.timing && (
+                    <p class="mt-3 flex items-center gap-1.5 text-sm font-bold text-primary"><Icon name="lucide:timer" class="h-4 w-4" />{task.timing}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    })}
+  </section>
+  {/* Inline, so the page takes its final height before a #pricing link scrolls to it. */}
+  <script is:inline>
+    (() => {
+      const section = document.getElementById('task-types');
+      const tabs = [...section.querySelectorAll('[role="tab"]')];
+      const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+      const show = index => {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          panels[i].hidden = i !== index;
+        });
+      };
+      section.querySelector('[role="tablist"]').hidden = false;
+      section.querySelectorAll('[data-skill-heading]').forEach(heading => heading.classList.add('sr-only'));
+      panels.forEach((panel, i) => {
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tabs[i].id);
+      });
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => show(i));
+        tab.addEventListener('keydown', event => {
+          const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          const index = (next + tabs.length) % tabs.length;
+          show(index);
+          tabs[index].focus();
+        });
+      });
+      show(0);
+    })();
+  </script>
+
+  {/* The app on a phone, as a learner of this exam sees it. */}
+  <section id="features" class="band">
+    <div class="wrap grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <div class="order-2 lg:order-1">
+        <div class="handset mx-auto">
+          {SHOT_THEMES.map(theme => (
+            <img
+              src={asset(`/images/app-phone-${page.phone}${theme.suffix}.webp`)}
+              alt={`The Prepyo home screen for ${page.name} on a phone: the exam countdown and today’s vocabulary.`}
+              width="780"
+              height="1688"
+              loading="lazy"
+              decoding="async"
+              class={theme.class}
+            />
+          ))}
+        </div>
+      </div>
+      <div class="order-1 lg:order-2">
+        <h2 class="title">What Prepyo does for your {page.name} score</h2>
+        <ul class="mt-8 grid gap-x-12 gap-y-7 xl:mt-12 xl:grid-cols-2 xl:gap-y-12">
+          {page.prepBlocks.map(({ icon, title, body }) => (
+            <li class="flex gap-4">
+              <Icon name={icon} class="mt-0.5 h-6 w-6 shrink-0 text-primary" />
+              <div>
+                <h3 class="font-display text-lg font-bold text-foreground sm:text-xl">{title}</h3>
+                <p class="mt-1 max-w-[60ch] text-base leading-relaxed text-muted-foreground">{body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <a href={page.primaryCta.href} class="mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground transition-[filter] hover:brightness-90">
+          {page.primaryCta.label}
+          <Icon name="lucide:arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {
+    isFrench ? (
+      <SubscriptionSection
+        wide
+        plans={FRENCH_PLANS}
+        currency="CAD"
+        heading="TCF & TEF Canada plans"
+        lead="Start free. Pay monthly or yearly by card, PayPal, Apple Pay or Google Pay. Plans renew automatically until you cancel."
+      />
+    ) : (
+      <SubscriptionSection wide plans={isAsia ? ASIA_PLANS : ELITE_PLANS} />
+    )
+  }
+
+  <div class="wrap">
+    <FAQSection wide faqs={page.faqs} title={`${page.name} Frequently Asked Questions`} />
+    <GuideList exam={page.name} />
+  </div>
 </div>
 
 <style>
-  /* Task cards drift from left to right. The track holds two identical
-     copies, so sliding it from -50% to 0 loops without a visible seam. */
-  .task-marquee {
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  }
-
-  .task-marquee:focus-visible {
-    outline: 3px solid hsl(var(--ring));
-    outline-offset: 4px;
-    border-radius: 1rem;
-  }
-
-  .task-track {
-    animation: task-marquee var(--marquee-duration, 60s) linear infinite;
-  }
-
-  /* Hold still while someone reads or tabs through a card. */
-  .task-marquee:hover .task-track,
-  .task-marquee:focus-within .task-track {
-    animation-play-state: paused;
-  }
-
-  @keyframes task-marquee {
-    from {
-      transform: translateX(-50%);
-    }
-    to {
-      transform: translateX(0);
-    }
-  }
-
-  /* Too few cards to fill the row (one skill picked): no loop, just centred. */
-  .task-marquee.is-static {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .task-marquee.is-static .task-track {
-    animation: none;
+  .wrap {
     width: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
+    /* Edge to edge, with a margin that grows with the screen. */
+    padding-inline: clamp(1.25rem, 5vw, 7rem);
   }
 
-  /* No motion wanted: the script marks the row static, and this stops it even before the script runs. */
-  @media (prefers-reduced-motion: reduce) {
-    .task-track {
-      animation: none;
+  .band {
+    background: hsl(var(--primary) / 0.08);
+  }
+
+  .title {
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: clamp(1.75rem, 3.4vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    color: hsl(var(--foreground));
+  }
+
+  .lede {
+    margin-top: 1rem;
+    max-width: 62ch;
+    font-size: clamp(1.0625rem, 1.1vw, 1.25rem);
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .skill-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  /* Only two skills (EPS-TOPIK, JLPT): one under the other on a phone, as the JLPT's label is long. */
+  @media (max-width: 639px) {
+    .skill-tab:first-child:nth-last-child(2),
+    .skill-tab:first-child:nth-last-child(2) + .skill-tab {
+      grid-column: span 2;
     }
+  }
+
+  @media (max-width: 359px) {
+    .skill-tab {
+      gap: 0.375rem;
+      padding-inline: 0.625rem;
+    }
+
+    .skill-tab :global(svg) {
+      display: none;
+    }
+  }
+
+  .skill-tabs[hidden] {
+    display: none;
+  }
+
+  .skill-tab {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: 1rem;
+    padding: 0.75rem 0.875rem;
+    text-align: left;
+    font-weight: 700;
+    line-height: 1.2;
+    color: hsl(var(--foreground));
+    background: hsl(var(--primary) / 0.1);
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .skill-tab:hover {
+    background: hsl(var(--primary) / 0.18);
+  }
+
+  .skill-tab[aria-selected='true'] {
+    color: hsl(var(--primary-foreground));
+    background: hsl(var(--primary));
+  }
+
+  .skill-tab:focus-visible {
+    outline: 3px solid hsl(var(--primary) / 0.5);
+    outline-offset: 2px;
+  }
+
+  .skill-count {
+    margin-left: auto;
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .task-card {
+    grid-column: span 12;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+    background: hsl(var(--card));
+  }
+
+  @media (min-width: 640px) {
+    .skill-tabs {
+      gap: 0.75rem;
+    }
+
+    .skill-tab {
+      min-height: 4.75rem;
+      padding: 1rem 1.25rem;
+      font-size: 1.125rem;
+    }
+
+    .skill-count {
+      font-size: 1.75rem;
+    }
+
+    .task-card {
+      grid-column: span var(--two);
+      padding: 1.5rem;
+    }
+  }
+
+  @media (min-width: 860px) {
+    .skill-tabs {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .task-card {
+      grid-column: span var(--four);
+    }
+  }
+
+  .goal {
+    font-size: clamp(4.5rem, 11vw, 12rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+
+  .exam[data-exam='FRENCH'] .goal {
+    font-size: clamp(3.5rem, 7.5vw, 8.5rem);
+  }
+
+  .option {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.125rem;
+    border: 2px solid hsl(var(--border));
+    border-radius: 1rem;
+    text-align: left;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+    transition:
+      border-color 0.12s,
+      background-color 0.12s;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary) / 0.06);
+  }
+
+  .option:focus-visible {
+    outline: 3px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  .option-right,
+  .option-wrong {
+    display: none;
+    flex-shrink: 0;
+  }
+
+  .option[data-state='right'] {
+    border-color: #0f9f6e;
+    background: rgb(16 185 129 / 0.14);
+  }
+
+  .option[data-state='wrong'] {
+    border-color: #dc4a4a;
+    background: rgb(239 68 68 / 0.12);
+  }
+
+  .option[data-state='right'] .option-right,
+  .option[data-state='wrong'] .option-wrong {
+    display: block;
   }
 </style>
 
 <script>
-  function setupTaskExplorer() {
-    const explorer = document.querySelector('[data-task-explorer]');
-    if (!explorer) return;
+  const sample = document.querySelector<HTMLElement>('[data-sample]');
 
-    const tabs = explorer.querySelectorAll('[data-filter-tab]');
-    const cards = explorer.querySelectorAll('[data-task-card]');
+  if (sample) {
+    const options = [...sample.querySelectorAll<HTMLButtonElement>('[data-option]')];
+    const answer = Number(sample.dataset.answer);
+    const result = sample.querySelector<HTMLElement>('[data-result]')!;
 
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const cat = tab.getAttribute('data-filter-tab');
-
-        // Tab styling
-        tabs.forEach((t) => {
-          t.classList.remove('bg-background', 'text-foreground', 'shadow-sm');
-          t.classList.add('text-muted-foreground');
-        });
-        tab.classList.add('bg-background', 'text-foreground', 'shadow-sm');
-        tab.classList.remove('text-muted-foreground');
-
-        // Filter cards
-        cards.forEach((card) => {
-          const cardCat = card.getAttribute('data-task-cat');
-          if (cat === 'all' || cardCat === cat) {
-            (card as HTMLElement).style.display = 'flex';
-          } else {
-            (card as HTMLElement).style.display = 'none';
-          }
-        });
-        fitMarquee(explorer);
-      });
-    });
-
-    fitMarquee(explorer);
-    window.addEventListener('resize', () => fitMarquee(explorer));
+    options.forEach((option, picked) =>
+      option.addEventListener('click', () => {
+        options.forEach(other => (other.disabled = true));
+        option.dataset.state = 'wrong';
+        options[answer].dataset.state = 'right';
+        sample.querySelector('[data-verdict]')!.textContent =
+          picked === answer ? 'Correct' : `Not this one. The answer is “${options[answer].textContent!.trim().replace(/\.$/, '')}”.`;
+        result.hidden = false;
+      }),
+    );
   }
-
-  // The loop needs one copy of the visible cards to be at least as wide as the
-  // row; with fewer (one skill picked) it stops and centres them instead.
-  // Speed is per card, so a long row does not race and a short one crawl.
-  function fitMarquee(explorer: Element) {
-    const marquee = explorer.querySelector<HTMLElement>('[data-marquee]');
-    const track = explorer.querySelector<HTMLElement>('[data-track]');
-    if (!marquee || !track) return;
-
-    const firsts = [...track.querySelectorAll<HTMLElement>('[data-copy="0"]')].filter((card) => card.style.display !== 'none');
-    const seconds = [...track.querySelectorAll<HTMLElement>('[data-copy="1"]')];
-    const oneCopy = firsts.reduce((width, card) => width + card.offsetWidth, 0);
-    // With motion reduced the cards sit still, wrapped and centred.
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const loops = !still && oneCopy > marquee.clientWidth;
-
-    const shownCats = new Set(firsts.map((card) => card.dataset.taskCat));
-    marquee.classList.toggle('is-static', !loops);
-    seconds.forEach((card) => {
-      card.style.display = loops && shownCats.has(card.dataset.taskCat) ? 'flex' : 'none';
-    });
-    track.style.setProperty('--marquee-duration', `${Math.max(20, firsts.length * 6)}s`);
-  }
-
-  setupTaskExplorer();
-  document.addEventListener('astro:page-load', setupTaskExplorer);
 </script>

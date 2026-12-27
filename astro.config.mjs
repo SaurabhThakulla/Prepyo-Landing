@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import icon from 'astro-icon';
 import sitemap from '@astrojs/sitemap';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 // Where the site is served from differs by host: Vercel, Netlify and a custom
 // domain all serve it at the root, while GitHub Pages serves a project repo
@@ -10,14 +10,19 @@ import { readFileSync } from 'node:fs';
 // workflow is the one place that overrides it.
 const base = process.env.PUBLIC_BASE_PATH || '/';
 
-// Vercel exposes the deployment's own hostname at build time, so canonical and
-// Open Graph URLs stay correct on preview deploys as well as production.
-//
-// The fallback is the www host because that is the one that answers: the apex
-// 308s to it, and a canonical that points at a redirect is one search engines
-// have to second-guess.
-const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
-const site = process.env.PUBLIC_SITE_URL || (vercelHost ? `https://${vercelHost}` : 'https://www.prepyo.online');
+// Always the www host, the one that answers without a redirect. Never read it
+// from VERCEL_PROJECT_PRODUCTION_URL: that is the project's shortest domain,
+// in.prepyo.online, which redirects, so every canonical pointed at a redirect.
+const site = process.env.PUBLIC_SITE_URL || 'https://www.prepyo.online';
+
+// When each blog post last changed, for the sitemap's <lastmod>.
+const blogDir = new URL('./src/content/blog/', import.meta.url);
+const postUpdated = Object.fromEntries(
+  readdirSync(blogDir).map(file => [
+    `/blog/${file.replace(/\.md$/, '')}/`,
+    /^updated: '(.+)'/m.exec(readFileSync(new URL(file, blogDir), 'utf8'))?.[1],
+  ]),
+);
 
 // Pages that are built but not launched yet stay out of the sitemap. Read from
 // the same file consts.ts uses, so there is one switch to flip.
@@ -53,7 +58,13 @@ export default defineConfig({
   integrations: [
     // Needs the resolved `site` above: without it the sitemap has no absolute
     // URLs to write and the integration does nothing.
-    sitemap({ filter: page => koreanLive || !KOREAN_PATHS.some(path => page.includes(path)) }),
+    sitemap({
+      filter: page => koreanLive || !KOREAN_PATHS.some(path => page.includes(path)),
+      serialize: item => {
+        const post = Object.keys(postUpdated).find(path => item.url.endsWith(path));
+        return post ? { ...item, lastmod: postUpdated[post] } : item;
+      },
+    }),
     // Renders lucide icons as inline SVG at build time, so no icon library
     // ships to the browser.
     icon({ include: { lucide: ['*'] } }),

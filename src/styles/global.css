@@ -124,3 +124,35 @@ h1, h2, h3, h4, h5, h6 {
 .animate-float-delay {
   animation: floatUp 4.5s ease-in-out infinite 1.5s;
 }
+
+/* Each exam's own colour, dark enough for white text on it in both themes. */
+.exam[data-exam='PTE'] { --primary: 193 88% 27%; }
+.exam[data-exam='IELTS'] { --primary: 228 62% 48%; }
+.exam[data-exam='FRENCH'] { --primary: 14 78% 42%; }
+.exam[data-exam='EPS_TOPIK'] { --primary: 168 82% 25%; }
+.exam[data-exam='JAPANESE'] { --primary: 348 74% 45%; }
+
+/* Lighter in the dark, with dark text on it. */
+.dark .exam { --primary-foreground: 224 71% 6%; }
+.dark .exam[data-exam='PTE'] { --primary: 190 72% 55%; }
+.dark .exam[data-exam='IELTS'] { --primary: 226 92% 74%; }
+.dark .exam[data-exam='FRENCH'] { --primary: 20 90% 64%; }
+.dark .exam[data-exam='EPS_TOPIK'] { --primary: 162 58% 53%; }
+.dark .exam[data-exam='JAPANESE'] { --primary: 348 90% 72%; }
+
+/* A phone around a real capture of the app. */
+.handset {
+  width: clamp(17rem, 19vw, 21rem);
+  padding: 0.5rem;
+  border-radius: 2.75rem;
+  background: #0b0c10;
+  box-shadow:
+    0 0 0 2px #b9bdc6,
+    0 34px 60px -24px rgb(11 27 58 / 0.55);
+}
+
+.handset img {
+  width: 100%;
+  height: auto;
+  border-radius: 2.25rem;
+}

@@ -35,6 +35,15 @@ export function asset(path: string): string {
   return `${BASE_PATH}${path.replace(/^\//, '')}`;
 }
 
+/**
+ * An app capture comes as `<name>.webp` and `<name>-dark.webp`: render an <img> for each, and
+ * the theme class shows one. The dark one is lazy, so a hidden one is never downloaded.
+ */
+export const SHOT_THEMES = [
+  { suffix: '', class: 'dark:hidden' },
+  { suffix: '-dark', class: 'hidden dark:block' },
+];
+
 export type ExamType = 'PTE' | 'IELTS' | 'FRENCH' | 'EPS_TOPIK' | 'JAPANESE';
 
 /**

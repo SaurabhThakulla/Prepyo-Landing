@@ -1,10 +1,10 @@
 ---
 import Laptop from '@/components/Laptop.astro';
 import { Icon } from 'astro-icon/components';
+import Sketch from '@/components/Sketch.astro';
 import { appUrl } from '@/consts';
 import { EXACT_PLANS } from '@/data/pricing';
 import MilitaryScene from '@/components/MilitaryScene.astro';
-import CanadaScene from '@/components/CanadaScene.astro';
 
 /**
  * The landing hero: a Himalayan skyline behind the headline, and a laptop showing the
@@ -23,14 +23,15 @@ interface Props {
   note?: string;
   /** The price in "Paid plans start at NPR …": the cheapest plan that covers the page's exam. */
   fromPrice?: number;
-  /** Base name in /images of the dashboard capture: `<shot>.webp` and `<shot>-960.webp`. */
+  /** Base name in /images of the dashboard capture: `<shot>.webp` and `<shot>-960.webp`, with `-dark` versions. */
   shot?: string;
   shotAlt?: string;
   /**
    * 'in' (the /in/ page, UPSC CDS and NCC): a battlefield in place of the mountains, prices in rupees.
-   * 'ca' (the TCF & TEF Canada page): Canada in place of the mountains, prices in Canadian dollars.
+   * 'ca', 'jp', 'kr', 'au', 'uk' (the exam pages): a pencil sketch of that place, `/images/sketch-<region>.webp`,
+   * drawn in the page's own colour. Prices are in Canadian dollars for 'ca' and as in Nepal for the rest.
    */
-  region?: 'np' | 'in' | 'ca';
+  region?: 'np' | 'in' | 'ca' | 'jp' | 'kr' | 'au' | 'uk';
 }
 
 // Read from the pricing table so the line under the buttons cannot drift away
@@ -44,22 +45,26 @@ const {
   note = 'Start free on every exam.',
   fromPrice = cheapestPaid,
   shot = 'hero-dashboard',
-  shotAlt = 'The Prepyo dashboard on a laptop: questions practised in each skill, the active plan with its limits, and the skill profile.',
+  shotAlt = 'The Prepyo dashboard on a laptop: today’s vocabulary, the active plan with its limits, and the skill profile.',
   region = 'np',
 } = Astro.props;
 
-const PRICE_LINE = {
-  np: `Paid plans start at NPR ${fromPrice}, paid with eSewa or Khalti.`,
-  in: `Paid plans start at ₹${fromPrice}.`,
-  ca: `Paid plans start at CAD ${fromPrice}, paid by card or PayPal.`,
-};
+const sketch = region !== 'np' && region !== 'in';
 
+const priceLine =
+  region === 'in'
+    ? `Paid plans start at ₹${fromPrice}.`
+    : region === 'ca'
+      ? `Paid plans start at CAD ${fromPrice}, paid by card or PayPal.`
+      : `Paid plans start at NPR ${fromPrice}, paid with eSewa or Khalti.`;
 ---
 
 <section class="hero-ground" data-hero>
   <div class="relative">
-    <div class:list={['hero-sky', region === 'in' && 'hero-sky-in', region === 'ca' && 'hero-sky-ca']} aria-hidden="true">
-      {region === 'in' ? <MilitaryScene /> : region === 'ca' ? <CanadaScene /> : <canvas data-hero-sky></canvas>}
+    <div class:list={['hero-sky', region === 'in' && 'hero-sky-in', sketch && 'hero-sky-sketch']} aria-hidden="true">
+      {region === 'np' && <canvas data-hero-sky></canvas>}
+      {region === 'in' && <MilitaryScene />}
+      {sketch && <Sketch place={region} class="hero-sketch" />}
     </div>
 
     <div class="mx-auto flex max-w-[72rem] flex-col items-center px-5 pt-10 text-center sm:px-6 md:pt-16 lg:pt-20">
@@ -84,7 +89,7 @@ const PRICE_LINE = {
         </div>
         <p class="mt-4 text-sm text-foreground/70 sm:text-base">{note}</p>
         <p class="mt-1 text-balance text-sm text-foreground/70 sm:text-base">
-          {PRICE_LINE[region]}
+          {priceLine}
         </p>
       </div>
     </div>
@@ -104,6 +109,8 @@ const PRICE_LINE = {
     </div>
   </div>
 </section>
+{/* Before the headline is painted. */}
+<script is:inline>fillCountry();</script>
 
 <style>
   .hero-ground {
@@ -143,13 +150,26 @@ const PRICE_LINE = {
     background: linear-gradient(180deg, #0f110a 0%, #1b1e12 34%, #2a2d1b 56%, #393c26 76%, #1b1e12 100%);
   }
 
-  /* Canada: an autumn dusk, palest where the text is. */
-  .hero-sky-ca {
-    background: linear-gradient(180deg, #bcd8ec 0%, #e6f0f6 34%, #fdf1e2 54%, #f9cfa4 72%, #e79a78 100%);
+  /* Exam pages: a pencil sketch on paper tinted with the page's colour. */
+  .hero-sky-sketch,
+  :global(.dark) .hero-sky-sketch {
+    background: hsl(var(--primary) / 0.1);
   }
 
-  :global(.dark) .hero-sky-ca {
-    background: linear-gradient(180deg, #070a1c 0%, #151a3c 44%, #40254f 66%, #7a3844 82%, #2a1428 100%);
+  .hero-sky :global(.hero-sketch) {
+    /* Faint behind the text. */
+    -webkit-mask-image: radial-gradient(ellipse 40rem 20rem at 50% 30rem, rgb(0 0 0 / 0.1) 62%, #000 100%);
+    mask-image: radial-gradient(ellipse 40rem 20rem at 50% 30rem, rgb(0 0 0 / 0.1) 62%, #000 100%);
+  }
+
+  /* On a phone the text fills the width, so the sketch stands below it, around the laptop. */
+  @media (max-width: 639px) {
+    .hero-sky :global(.hero-sketch) {
+      top: auto;
+      height: 23rem;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 8%, #000 55%);
+      mask-image: linear-gradient(to bottom, transparent 8%, #000 55%);
+    }
   }
 
   .hero-sky canvas {
@@ -212,11 +232,11 @@ const PRICE_LINE = {
     color: hsl(var(--primary-foreground));
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.28),
-      0 10px 22px -10px rgb(71 82 196 / 0.75);
+      0 10px 22px -10px hsl(var(--primary) / 0.75);
   }
 
   .hero-btn-primary:hover {
-    background: #4752c4;
+    filter: brightness(0.9);
   }
 
   .hero-btn-quiet {
