@@ -12,6 +12,10 @@ export interface ExactPricingPlan {
   /** The exams the plan is premium on. */
   exams: string;
   priceNPR: number;
+  /** The monthly plan's real price and how many months the pass lasts: the total is crossed out beside the price. */
+  versusMonthly?: { price: number; months: number };
+  /** What the plan will cost once prices are raised (NEXT_PRICES in prepyo/src/lib/subscriptions.ts); delete it then. */
+  nextPrice?: number;
   subtitle: string;
   popular: boolean;
   cta: string;
@@ -52,6 +56,7 @@ export const EXACT_PLANS: ExactPricingPlan[] = [
     name: "EPS-TOPIK & JLPT Premium",
     exams: "Korean and Japanese",
     priceNPR: 249,
+    nextPrice: 599,
     subtitle: "One-time · 30 days",
     popular: false,
     cta: "Get Premium",
@@ -69,6 +74,7 @@ export const EXACT_PLANS: ExactPricingPlan[] = [
     name: "IELTS & PTE Premium",
     exams: "IELTS Academic and PTE Academic",
     priceNPR: 499,
+    nextPrice: 999,
     subtitle: "One-time · 30 days",
     popular: true,
     cta: "Get Premium",
@@ -138,6 +144,7 @@ export const CDS_PLANS: ExactPricingPlan[] = [
     name: "CDS Monthly",
     exams: "For IMA, INA, AFA and OTA written prep",
     priceNPR: 199,
+    nextPrice: 499,
     period: "/ month",
     subtitle: "One-time · 30 days, nothing renews",
     popular: true,
@@ -155,15 +162,15 @@ export const CDS_PLANS: ExactPricingPlan[] = [
     name: "CDS 1-Year Pass",
     exams: "Both CDS cycles (I and II) in one year",
     priceNPR: 1199,
+    nextPrice: 2999,
+    versusMonthly: { price: 199, months: 12 },
     period: "/ year",
     subtitle: "One-time · 365 days, nothing renews",
     popular: false,
-    badge: "Best value",
     cta: "Get the 1-Year Pass",
     features: [
       "Everything in CDS Monthly",
       "365 days of unlimited CDS mock tests",
-      "Save 50% on paying monthly",
       "UPSC CDS access only",
     ],
   },
@@ -196,6 +203,7 @@ export const FRENCH_PLANS: ExactPricingPlan[] = [
     name: "French Monthly",
     exams: "TCF Canada and TEF Canada",
     priceNPR: 18,
+    nextPrice: 30,
     period: "/ month",
     subtitle: "Renews automatically every month. Cancel anytime.",
     popular: true,
@@ -214,16 +222,16 @@ export const FRENCH_PLANS: ExactPricingPlan[] = [
     name: "French 1-Year Pass",
     exams: "A year to reach your NCLC target",
     priceNPR: 99,
+    nextPrice: 149,
+    versusMonthly: { price: 18, months: 12 },
     period: "/ year",
     subtitle: "Renews automatically every year. Cancel anytime.",
     popular: false,
-    badge: "Best value",
     cta: "Get the 1-Year Pass",
     features: [
       "Everything in French Monthly",
       "13,200 AI-marked answers",
       "40 full mocks a month",
-      "Save 54% on paying monthly",
     ],
   },
 ];
@@ -250,6 +258,7 @@ export const NCC_PLANS: ExactPricingPlan[] = [
     name: "NCC Monthly",
     exams: "For 'B' and 'C' certificate cadets",
     priceNPR: 119,
+    nextPrice: 299,
     period: "/ month",
     subtitle: "One-time · 30 days, nothing renews",
     popular: true,
@@ -267,6 +276,7 @@ export const NCC_PLANS: ExactPricingPlan[] = [
     name: "NCC 3-Year Pass",
     exams: "One payment from your 'B' to your 'C'",
     priceNPR: 199,
+    nextPrice: 999,
     period: "/ 3 years",
     subtitle: "One-time · 1,095 days, nothing renews",
     popular: false,
@@ -275,7 +285,7 @@ export const NCC_PLANS: ExactPricingPlan[] = [
     features: [
       "Everything in NCC Monthly",
       "3 years of unlimited NCC mock tests",
-      "Save over 90% on paying monthly",
+      "Costs less than 2 months of NCC Monthly",
       "NCC access only",
     ],
   },

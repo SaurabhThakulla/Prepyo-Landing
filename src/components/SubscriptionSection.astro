@@ -94,7 +94,12 @@ const beside = wide && plans.length === 2;
       {
         plans.map((plan) => {
           const isPop = plan.popular;
-          const badge = plan.badge ?? (isPop ? "Best value" : "");
+          const versus = plan.versusMonthly;
+          // Only the monthly plans: every one of them lasts 30 days.
+          const perDay = plan.priceNPR > 0 && ["/ month", "/ 30 days"].includes(plan.period ?? "/ 30 days") ? plan.priceNPR / 30 : 0;
+          const unit = currency === "₹" ? currency : `${currency} `;
+          const monthlyTotal = versus && versus.price * versus.months;
+          const badge = monthlyTotal ? `Save ${Math.floor(100 - (plan.priceNPR * 100) / monthlyTotal)}%` : plan.badge ?? (isPop ? "Best value" : "");
           const href = appUrl(plan.id === "free" ? "/" : "/subscription");
 
           return (
@@ -118,11 +123,14 @@ const beside = wide && plans.length === 2;
                 <h3 class="font-display text-lg font-bold leading-7 min-h-14 text-foreground">{plan.name}</h3>
                 <p class="mt-1 text-sm text-muted-foreground">{plan.exams}</p>
 
-                <div class="mt-5 flex items-baseline gap-1.5">
+                <div class="mt-5 flex flex-wrap items-baseline gap-x-1.5">
                   {plan.priceNPR === 0 ? (
                     <span class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Free</span>
                   ) : (
                     <>
+                      {versus && <s class="relative whitespace-nowrap text-xl font-semibold text-foreground/80 no-underline before:absolute before:inset-x-0 before:top-1/2 before:h-[1.5px] before:-rotate-12 before:bg-red-600 before:content-[''] dark:before:bg-red-500"><span class="sr-only">{versus.months} months paid monthly: </span>{currency} {monthlyTotal!.toLocaleString("en-IN")}</s>}
+                      {/* The coming price; the red line below says so. */}
+                      {!versus && plan.nextPrice && <s class="relative whitespace-nowrap text-xl font-semibold text-foreground/80 no-underline before:absolute before:inset-x-0 before:top-1/2 before:h-[1.5px] before:-rotate-12 before:bg-red-600 before:content-[''] dark:before:bg-red-500"><span class="sr-only">Coming price: </span>{currency} {plan.nextPrice.toLocaleString("en-IN")}</s>}
                       <span class="text-sm font-semibold text-muted-foreground">{currency}</span>
                       <span class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
                         {plan.priceNPR.toLocaleString("en-IN")}
@@ -131,6 +139,9 @@ const beside = wide && plans.length === 2;
                     </>
                   )}
                 </div>
+                {versus && <p class="mt-1 text-xs text-muted-foreground">vs {versus.months} months paid monthly</p>}
+                {perDay > 0 && <p class="mt-1 text-xs text-muted-foreground">{perDay < 1 ? `Less than ${unit}1 a day` : `About ${unit}${Math.round(perDay)} a day`}</p>}
+                {plan.nextPrice && <p class="mt-2 text-sm font-semibold text-red-700 dark:text-red-400">Goes up to {unit}{plan.nextPrice.toLocaleString("en-IN")} soon</p>}
                 <p class="mt-4 text-xs font-semibold text-foreground/80">{plan.subtitle}</p>
 
                 <ul class="mt-6 space-y-3 flex-1">
