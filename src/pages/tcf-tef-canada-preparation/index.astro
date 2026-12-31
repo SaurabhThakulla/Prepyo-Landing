@@ -17,6 +17,7 @@ const url = new URL(Astro.url.pathname, origin);
   schema={examPageGraph(site, url, FRENCH_PAGE)}
   ogImage={FRENCH_PAGE.ogImage}
   ogImageAlt={FRENCH_PAGE.h1}
+  region="ca"
   fullWidth
 >
   <ExamArticle page={FRENCH_PAGE} />

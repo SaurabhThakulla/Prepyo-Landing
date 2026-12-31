@@ -703,16 +703,16 @@ export const FRENCH_PAGE: ExamPage = {
   exam: 'FRENCH',
   name: 'TCF & TEF Canada',
   courseName: 'TCF Canada and TEF Canada French Preparation',
-  title: 'TCF & TEF Canada Preparation in Nepal — Free Level Check | Prepyo',
+  title: 'TCF & TEF Canada Preparation — Free NCLC Level Check | Prepyo',
   metaDescription:
-    'Prepare for TCF Canada or TEF Canada from Nepal: a free French level check with your NCLC estimate, lessons, practice in all four skills and full mocks.',
+    'Prepare online for TCF Canada or TEF Canada: a free French level check with your NCLC estimate, practice in all four skills, AI marking and full mocks.',
   ogImage: '/images/og-tcf-tef.jpg',
-  updated: '2026-12-19',
+  updated: '2026-12-31',
   eyebrow: 'Free level check',
   h1: 'TCF & TEF Canada preparation, with a free level check',
   standfirst:
-    'Find your French level in every skill first. Then practise listening, reading, writing and speaking for the test you are taking, from beginner to advanced.',
-  primaryCta: { label: 'Take the free level check', href: appUrl('/') },
+    'Need French for Express Entry or citizenship? Find your NCLC level in all four skills first, then practise for the test you are taking, from beginner to advanced.',
+  primaryCta: { label: 'Take the free level check', href: appUrl('/signup?exam=french') },
   testOwner: 'France Éducation international (TCF) and CCI Paris Île-de-France (TEF)',
   mockup: { tag: 'NCLC 7', label: 'Level estimate', value: 'B2', lines: ['Writing: B2', 'Speaking: B2'] },
   format: [
@@ -829,6 +829,11 @@ export const FRENCH_PAGE: ExamPage = {
       question: 'I don’t know any French. Can I start here?',
       answer:
         'Yes. The beginner level starts at A1, with lessons and grammar practice before the exam tasks, and Help in English on paid plans.',
+    },
+    {
+      question: 'Do I have to be in Canada to use Prepyo?',
+      answer:
+        'No. Prepyo works online in the same way from Canada, Nepal or anywhere else. Prepyo is for practice only: you book the real TCF Canada or TEF Canada with an approved test centre.',
     },
     {
       question: 'How do I pay for the French plans?',

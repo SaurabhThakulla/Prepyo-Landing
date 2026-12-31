@@ -100,7 +100,7 @@ const beside = wide && plans.length === 2;
           const unit = currency === "₹" ? currency : `${currency} `;
           const monthlyTotal = versus && versus.price * versus.months;
           const badge = monthlyTotal ? `Save ${Math.floor(100 - (plan.priceNPR * 100) / monthlyTotal)}%` : plan.badge ?? (isPop ? "Best value" : "");
-          const href = appUrl(plan.id === "free" ? "/" : "/subscription");
+          const href = appUrl(plan.id !== "free" ? "/subscription" : currency === "CAD" ? "/signup?exam=french" : "/");
 
           return (
             <div

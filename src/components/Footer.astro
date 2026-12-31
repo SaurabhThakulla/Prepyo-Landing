@@ -14,12 +14,13 @@ import {
 } from "@/consts";
 
 interface Props {
-  /** 'in' on the India pages under /in/: UPSC CDS and NCC only, and home is /in/. */
-  region?: "np" | "in";
+  /** 'in' on the India pages under /in/: UPSC CDS and NCC only, and home is /in/. 'ca': no Nepal payment methods. */
+  region?: "np" | "in" | "ca";
 }
 
 const { region = "np" } = Astro.props;
 const india = region === "in";
+const nepal = region === "np";
 const HOME = india ? asset("/in/") : BASE_PATH;
 
 // Bare fragments on the landing page so the smooth-scroll script claims them,
@@ -130,7 +131,7 @@ const year = new Date().getFullYear();
             ))
           }
         </div>
-        {!india && (
+        {nepal && (
           <div
             class="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-1"
           >
@@ -228,7 +229,7 @@ const year = new Date().getFullYear();
           <span aria-hidden="true">·</span>
           <a href={asset("/in/")} data-region-choice="in" aria-current={india ? "page" : undefined} class:list={["hover:text-primary transition-colors", india && "font-bold text-foreground"]}>India</a>
         </nav>
-        {!india && <span>eSewa · Khalti · Fonepay</span>}
+        {nepal && <span>eSewa · Khalti · Fonepay</span>}
       </div>
     </div>
   </div>

@@ -12,6 +12,7 @@ import Analytics from '@vercel/analytics/astro';
 import Nav from '@/components/Nav.astro';
 import Footer from '@/components/Footer.astro';
 import JsonLd from '@/components/JsonLd.astro';
+import MetaPixel from '@/components/MetaPixel.astro';
 import type { JsonLdNode } from '@/lib/schema';
 import { asset } from '@/consts';
 
@@ -29,8 +30,8 @@ interface Props {
   noindex?: boolean;
   /** Marks the page as an article for social cards. ISO dates. */
   article?: { published: string; updated: string };
-  /** 'in' for the India pages under /in/ (UPSC CDS and NCC): their nav, footer and locale. */
-  region?: 'np' | 'in';
+  /** 'in' for the India pages under /in/ (UPSC CDS and NCC): their nav, footer and locale. 'ca' for TCF and TEF Canada: footer and locale. */
+  region?: 'np' | 'in' | 'ca';
   /** The same page for other countries, as `<link rel="alternate" hreflang>`. Include this page itself. */
   alternates?: { hreflang: string; href: string }[];
 }
@@ -45,7 +46,7 @@ const {
   region = 'np',
   alternates = [],
   ogImage = '/images/og-cover.jpg',
-  ogImageAlt = 'Prepyo — PTE, IELTS, EPS-TOPIK and JLPT preparation for students in Nepal',
+  ogImageAlt = 'Prepyo: practice for PTE, IELTS, TCF, TEF, EPS-TOPIK and JLPT',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
@@ -53,7 +54,7 @@ const socialImage = new URL(asset(ogImage), canonical).href;
 ---
 
 <!doctype html>
-<html lang={region === 'in' ? 'en-IN' : 'en-NP'}>
+<html lang={`en-${region.toUpperCase()}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -82,7 +83,7 @@ const socialImage = new URL(asset(ogImage), canonical).href;
     {article && <meta property="article:published_time" content={article.published} />}
     {article && <meta property="article:modified_time" content={article.updated} />}
     <meta property="og:site_name" content="Prepyo" />
-    <meta property="og:locale" content={region === 'in' ? 'en_IN' : 'en_NP'} />
+    <meta property="og:locale" content={`en_${region.toUpperCase()}`} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -150,5 +151,6 @@ const socialImage = new URL(asset(ogImage), canonical).href;
     <script is:inline>fillCountry();</script>
     {/* Vercel Web Analytics: cookieless page views, served from /_vercel/insights. */}
     <Analytics />
+    <MetaPixel />
   </body>
 </html>

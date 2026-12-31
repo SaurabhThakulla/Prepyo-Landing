@@ -1,0 +1,63 @@
+---
+import { appUrl } from '@/consts';
+
+/**
+ * Asks before loading the Meta pixel, then sends one page view per page.
+ *
+ * The answer is the `prepyo-ads` cookie, shared with the app, which sends the sign-up and
+ * purchase events: keep in step with prepyo/src/lib/metaPixel.ts.
+ */
+const PIXEL_ID = '3100046703664317';
+const button = 'min-h-11 rounded-xl border border-border px-4 text-sm font-bold text-foreground hover:bg-muted transition-colors';
+---
+
+<section
+  hidden
+  data-ad-consent
+  aria-label="Ad cookies"
+  class="fixed inset-x-3 bottom-3 z-50 rounded-2xl border border-border bg-card p-4 shadow-xl sm:left-4 sm:right-auto sm:max-w-sm"
+>
+  <p class="text-sm text-foreground">
+    May we use Meta (Facebook) cookies to see which ads bring people to Prepyo?
+    <a href={appUrl('/privacy')} class="font-semibold text-primary hover:underline">Learn more</a>
+  </p>
+  <div class="mt-3 grid grid-cols-2 gap-2">
+    <button type="button" data-ad-choice="no" class={button}>No thanks</button>
+    <button type="button" data-ad-choice="yes" class={button}>Allow</button>
+  </div>
+</section>
+
+<script is:inline define:vars={{ PIXEL_ID }}>
+  (() => {
+    const live = /^(www\.)?prepyo\.online$/.test(location.hostname);
+    const banner = document.querySelector('[data-ad-consent]');
+
+    const load = () => {
+      const fbq = (window.fbq = window._fbq = (...args) => (fbq.callMethod ? fbq.callMethod(...args) : fbq.queue.push(args)));
+      Object.assign(fbq, { push: fbq, loaded: true, version: '2.0', queue: [] });
+      // Off: Meta guessing which clicks are sign-ups. The app sends the real ones.
+      fbq('set', 'autoConfig', false, PIXEL_ID);
+      fbq('init', PIXEL_ID);
+      fbq('track', 'PageView');
+      // On localhost and previews events only queue here and never reach the ad account.
+      if (!live) return;
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(script);
+    };
+
+    const choice = /(?:^|;\s*)prepyo-ads=(yes|no)(?:;|$)/.exec(document.cookie)?.[1];
+    if (choice === 'yes') load();
+    if (choice) return;
+
+    banner.hidden = false;
+    banner.addEventListener('click', event => {
+      const next = event.target.closest('[data-ad-choice]')?.dataset.adChoice;
+      if (!next) return;
+      document.cookie = `prepyo-ads=${next}; max-age=15552000; path=/; samesite=lax${live ? '; domain=.prepyo.online; secure' : ''}`;
+      banner.hidden = true;
+      if (next === 'yes') load();
+    });
+  })();
+</script>

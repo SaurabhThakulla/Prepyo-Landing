@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<!--
+  The 1200x630 share images, drawn by generate-og.mjs: og-cards.html?pte, ?ielts, ?tcf-tef, ?eps-topik, ?jlpt, ?cover.
+  Each exam has its page's own sketch and colour (global.css); the main card shows all five places.
+-->
+<style>
+  @font-face {
+    font-family: Jakarta;
+    font-weight: 200 800;
+    src: url('../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2');
+  }
+  * { margin: 0; box-sizing: border-box; }
+  body {
+    --paper: color-mix(in srgb, var(--ink) 5%, white);
+    position: relative; width: 1200px; height: 630px; overflow: hidden;
+    background: var(--paper); color: color-mix(in srgb, var(--ink) 14%, #0d0d0f);
+    font-family: Jakarta; text-rendering: geometricPrecision;
+  }
+  .pte { --ink: hsl(193 88% 27%); }
+  .ielts { --ink: hsl(228 62% 48%); }
+  .tcf-tef { --ink: hsl(14 78% 42%); }
+  .eps-topik { --ink: hsl(168 82% 25%); }
+  .jlpt { --ink: hsl(348 74% 45%); }
+  .cover { --ink: #5865f2; }
+
+  /* Black on white becomes ink on paper. */
+  .sketch { position: absolute; overflow: hidden; background: var(--ink); mix-blend-mode: multiply; }
+  .sketch img { position: absolute; mix-blend-mode: screen; }
+  /* Hides the sketch where it would run behind the text. */
+  .sky { position: absolute; left: 0; top: 0; background: var(--paper); }
+  .pte .sketch { inset: 130px 0 0 200px; mask-image: linear-gradient(to right, transparent, #000 200px); }
+  .pte img.art { width: 1300px; }
+  .ielts .sketch { inset: 235px 0 0 320px; mask-image: linear-gradient(to right, transparent, #000 160px); }
+  .ielts img.art { width: 880px; }
+  .tcf-tef .sketch { inset: 104px 0 0; }
+  .tcf-tef img.art { width: 1350px; }
+  .tcf-tef .sky { width: 860px; height: 388px; }
+  .eps-topik .sketch { inset: 96px 0 0; }
+  .eps-topik img.art { width: 1200px; }
+  .jlpt .sketch { inset: 168px 0 0; mask-image: linear-gradient(to bottom, transparent, #000 110px); }
+  .jlpt img.art { width: 1200px; }
+  .jlpt .sky { width: 690px; height: 370px; }
+
+  .text { position: absolute; left: 68px; top: 48px; }
+  .logo { display: block; width: 176px; }
+  h1 { margin-top: 30px; font-size: 92px; font-weight: 800; line-height: 1; letter-spacing: -0.045em; }
+  .offer { margin-top: 20px; color: var(--ink); font-size: 52px; font-weight: 800; line-height: 1.1; letter-spacing: -0.035em; }
+  .skills { margin-top: 16px; color: color-mix(in srgb, var(--ink) 25%, #333); font-size: 29px; font-weight: 600; letter-spacing: -0.01em; }
+
+  .places { position: absolute; inset: 330px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .place { position: relative; overflow: hidden; background: color-mix(in srgb, var(--ink) 12%, white); }
+  .place .sketch { inset: 0 !important; mask-image: none !important; }
+  .place b { position: absolute; inset: auto 0 0; padding: 13px 0 15px; background: var(--ink); color: #fff; text-align: center; font-size: 29px; font-weight: 800; letter-spacing: -0.02em; }
+</style>
+<script>
+  const CARDS = {
+    pte: ['au', 'PTE Academic', 'Your first full mock is free.', 'Speaking, writing, reading and listening'],
+    ielts: ['uk', 'IELTS Academic', 'Find your band with a free mock.', 'Listening, reading, writing and speaking'],
+    'tcf-tef': ['ca', 'TCF &amp; TEF Canada', 'Find your NCLC level, free.', 'Listening, reading, writing and speaking'],
+    'eps-topik': ['kr', 'EPS-TOPIK', 'Learn Korean free, from Hangul.', 'Reading and listening practice with Korean audio'],
+    jlpt: ['jp', 'JLPT N5 &amp; N4', 'Practise free every day.', 'Vocabulary, grammar, reading and listening'],
+  };
+  // On the main card: name, then the sketch's width and position in a 240px column.
+  const PLACES = {
+    pte: ['PTE', 620, -140, 0],
+    ielts: ['IELTS', 560, -112, -45],
+    'tcf-tef': ['TCF &amp; TEF', 640, -335, -5],
+    'eps-topik': ['EPS-TOPIK', 400, -95, 0],
+    jlpt: ['JLPT', 480, -240, 0],
+  };
+  const art = (place, style = '') => `<div class="sketch"><img class="art" src="../public/images/sketch-${place}.webp" style="${style}"></div>`;
+  const text = (...lines) => `<div class="text"><img class="logo" src="../public/prepyo-logo.webp">${lines.join('')}</div>`;
+
+  const id = location.search.slice(1);
+  document.body ?? document.documentElement.append(document.createElement('body'));
+  document.body.className = id;
+  if (id === 'cover') {
+    document.body.innerHTML = text('<h1 style="font-size:80px">Practise for your test.</h1>', '<p class="offer">Start free on Prepyo.</p>')
+      + `<div class="places">${Object.entries(PLACES).map(([exam, [name, width, left, top]]) =>
+          `<div class="place ${exam}">${art(CARDS[exam][0], `width:${width}px;left:${left}px;top:${top}px`)}<b>${name}</b></div>`).join('')}</div>`;
+  } else {
+    const [place, name, offer, skills] = CARDS[id];
+    document.body.innerHTML = art(place) + '<div class="sky"></div>' + text(`<h1>${name}</h1>`, `<p class="offer">${offer}</p>`, `<p class="skills">${skills}</p>`);
+  }
+</script>
