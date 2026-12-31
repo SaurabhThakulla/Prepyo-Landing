@@ -30,6 +30,8 @@ const isJlpt = page.exam === 'JAPANESE';
 const isFrench = page.exam === 'FRENCH';
 // EPS-TOPIK and JLPT: multiple choice only, and their own cheaper Premium.
 const isAsia = isEps || isJlpt;
+// The JLPT page is named for N5 but covers N4 too.
+const examLabel = isJlpt ? 'JLPT' : page.name;
 
 // The exam's name is the highlighted half of the H1.
 // "Nepal" in it becomes the visitor's own country (see fillCountry in Layout.astro).
@@ -67,9 +69,8 @@ const spans = (count: number, most: number) => {
   return Array.from({ length: rows }, (_, row) => Math.floor(count / rows) + (row < count % rows ? 1 : 0)).flatMap(size => Array(size).fill(12 / size));
 };
 
-const { sample } = page;
 // `[…]` is underlined and `___` is a gap.
-const questionParts = sample.question.split(/(\[.*?\]|___)/);
+const samples = [page.sample, ...(page.moreSamples ?? [])].map(sample => ({ sample, questionParts: sample.question.split(/(\[.*?\]|___)/) }));
 ---
 
 <div class="exam" data-exam={page.exam}>
@@ -88,45 +89,49 @@ const questionParts = sample.question.split(/(\[.*?\]|___)/);
 
   {/* One real-format question, answered on the spot. */}
   <section id="try" class="wrap py-14 sm:py-20">
-    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <div class:list={['grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16', samples.length === 1 && 'items-center']}>
       <div>
-        <h2 class="title">Try one {page.name} question</h2>
-        <p class="lede">This is one of the {page.taskTypes.length} task types you will practise. Pick an answer and see why it is right or wrong.</p>
+        <h2 class="title">{samples.length === 1 ? `Try one ${examLabel} question` : `Try ${samples.length} ${examLabel} questions`}</h2>
+        <p class="lede">{samples.length === 1 ? `This is one of the ${page.taskTypes.length} task types you will practise.` : 'These are some of the task types you will practise.'} Pick an answer and see why it is right or wrong.</p>
       </div>
-      <div class="rounded-3xl border border-border bg-card p-5 shadow-xl shadow-primary/10 sm:p-8" data-sample data-answer={sample.answer}>
-        <p class="text-sm font-semibold text-primary">{sample.task}</p>
-        <p class="mt-1 text-base text-muted-foreground">{sample.instruction}</p>
-        {sample.passage && (
-          <p
-            lang={sample.lang}
-            class:list={[
-              'mt-5 rounded-2xl p-5 text-foreground',
-              isEps ? 'bg-amber-300 text-center font-display text-3xl font-extrabold !text-slate-950 sm:text-4xl' : 'bg-primary/[0.07] text-lg leading-relaxed',
-            ]}
-          >{sample.passage}</p>
-        )}
-        <p lang={sample.lang} class="mt-5 font-display text-xl font-bold leading-relaxed text-foreground sm:text-2xl">
-          {questionParts.map(part => part === '___' ? <span class="mx-1 inline-block w-20 border-b-[3px] border-primary align-baseline" role="img" aria-label="gap"></span> : part.startsWith('[') ? <u class="decoration-primary decoration-[3px] underline-offset-8">{part.slice(1, -1)}</u> : part)}
-        </p>
-        <div class:list={['mt-6 grid gap-3', sample.options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2']} role="group" aria-label="Answers">
-          {sample.options.map((option, i) => (
-            <button type="button" lang={sample.lang} class="option" data-option={i}>
-              <span>{option}</span>
-              <Icon name="lucide:check" class="option-right h-5 w-5" />
-              <Icon name="lucide:x" class="option-wrong h-5 w-5" />
-            </button>
-          ))}
-        </div>
-        <div aria-live="polite">
-          <div class="mt-6 border-t border-border pt-5" data-result hidden>
-            <p class="font-display text-lg font-bold text-foreground" data-verdict></p>
-            <p class="mt-1 text-base leading-relaxed text-muted-foreground">{sample.why}</p>
-            <a href={page.primaryCta.href} class="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-primary hover:underline">
-              {page.primaryCta.label}
-              <Icon name="lucide:arrow-right" class="h-4 w-4" />
-            </a>
+      <div class="space-y-6">
+        {samples.map(({ sample, questionParts }) => (
+          <div class="rounded-3xl border border-border bg-card p-5 shadow-xl shadow-primary/10 sm:p-8" data-sample data-answer={sample.answer}>
+            <p class="text-sm font-semibold text-primary">{sample.task}</p>
+            <p class="mt-1 text-base text-muted-foreground">{sample.instruction}</p>
+            {sample.passage && (
+              <p
+                lang={sample.lang}
+                class:list={[
+                  'mt-5 rounded-2xl p-5 text-foreground',
+                  isEps ? 'bg-amber-300 text-center font-display text-3xl font-extrabold !text-slate-950 sm:text-4xl' : 'bg-primary/[0.07] text-lg leading-relaxed',
+                ]}
+              >{sample.passage}</p>
+            )}
+            <p lang={sample.lang} class="mt-5 font-display text-xl font-bold leading-relaxed text-foreground sm:text-2xl">
+              {questionParts.map(part => part === '___' ? <span class="mx-1 inline-block w-20 border-b-[3px] border-primary align-baseline" role="img" aria-label="gap"></span> : part.startsWith('[') ? <u class="decoration-primary decoration-[3px] underline-offset-8">{part.slice(1, -1)}</u> : part)}
+            </p>
+            <div class:list={['mt-6 grid gap-3', sample.options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2']} role="group" aria-label="Answers">
+              {sample.options.map((option, i) => (
+                <button type="button" lang={sample.lang} class="option" data-option={i}>
+                  <span>{option}</span>
+                  <Icon name="lucide:check" class="option-right h-5 w-5" />
+                  <Icon name="lucide:x" class="option-wrong h-5 w-5" />
+                </button>
+              ))}
+            </div>
+            <div aria-live="polite">
+              <div class="mt-6 border-t border-border pt-5" data-result hidden>
+                <p class="font-display text-lg font-bold text-foreground" data-verdict></p>
+                <p class="mt-1 text-base leading-relaxed text-muted-foreground">{sample.why}</p>
+                <a href={page.primaryCta.href} class="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-primary hover:underline">
+                  {page.primaryCta.label}
+                  <Icon name="lucide:arrow-right" class="h-4 w-4" />
+                </a>
+              </div>
+            </div>
           </div>
-        </div>
+        ))}
       </div>
     </div>
   </section>
@@ -134,7 +139,7 @@ const questionParts = sample.question.split(/(\[.*?\]|___)/);
   {/* The test in order and to scale, then the facts the chart does not show. */}
   <section id="how-it-works" class="band">
     <div class="wrap py-14 sm:py-20">
-      <h2 class="title">{page.name} test day</h2>
+      <h2 class="title">{examLabel} test day</h2>
       <p class="lede">
         The format published by {page.testOwner}, drawn to scale by {page.testDay[0].unit === 'min' ? 'the minutes in each section' : 'the number of task types in each part'}.
       </p>
@@ -181,7 +186,7 @@ const questionParts = sample.question.split(/(\[.*?\]|___)/);
   <section class="wrap py-14 sm:py-20">
     <div class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
       <div>
-        <h2 class="title">How {page.name} is scored</h2>
+        <h2 class="title">How {examLabel} is scored</h2>
         <p class="goal mt-6 font-display text-primary">{page.goal.value}</p>
         <p class="mt-3 max-w-[32ch] text-lg font-semibold leading-snug text-foreground">{page.goal.label}</p>
       </div>
@@ -524,9 +529,7 @@ const questionParts = sample.question.split(/(\[.*?\]|___)/);
 </style>
 
 <script>
-  const sample = document.querySelector<HTMLElement>('[data-sample]');
-
-  if (sample) {
+  document.querySelectorAll<HTMLElement>('[data-sample]').forEach(sample => {
     const options = [...sample.querySelectorAll<HTMLButtonElement>('[data-option]')];
     const answer = Number(sample.dataset.answer);
     const result = sample.querySelector<HTMLElement>('[data-result]')!;
@@ -541,5 +544,5 @@ const questionParts = sample.question.split(/(\[.*?\]|___)/);
         result.hidden = false;
       }),
     );
-  }
+  });
 </script>

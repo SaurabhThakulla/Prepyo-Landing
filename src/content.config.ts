@@ -16,7 +16,7 @@ const blog = defineCollection({
     published: z.string(),
     updated: z.string(),
     /** Which exam the post is about, for the card label. */
-    exam: z.enum(['PTE', 'IELTS', 'PTE & IELTS', 'EPS-TOPIK']),
+    exam: z.enum(['PTE', 'IELTS', 'PTE & IELTS', 'EPS-TOPIK', 'JLPT']),
     /** Social card, site-relative. */
     ogImage: z.string(),
     /** Questions answered at the end of the post, emitted as FAQPage markup. */

@@ -12,9 +12,9 @@ const origin = Astro.site ?? new URL(Astro.url.origin);
 const site = new URL(BASE_PATH, origin);
 const url = new URL(Astro.url.pathname, origin);
 
-const title = 'PTE, IELTS & EPS-TOPIK Guides for Nepal | Prepyo Blog';
+const title = 'PTE, IELTS, EPS-TOPIK & JLPT Guides | Prepyo Blog';
 const description =
-  'Practical guides for students and workers in Nepal preparing for PTE Academic, IELTS Academic and EPS-TOPIK: formats, fees, scoring and study plans.';
+  'Practical guides for students and workers in Nepal preparing for PTE, IELTS, EPS-TOPIK and JLPT: formats, fees, scoring and study plans.';
 
 const schema = [
   organization(site),
@@ -48,7 +48,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'n
 
     <header class="pt-6 sm:pt-10 max-w-3xl">
       <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-foreground text-balance leading-[1.1]">
-        Guides for PTE, IELTS and EPS-TOPIK
+        Guides for PTE, IELTS, EPS-TOPIK and JLPT
       </h1>
       <p class="text-base sm:text-lg text-muted-foreground leading-relaxed mt-5 text-balance">
         Straight answers on test formats, fees in Nepal, scoring and how to prepare.

@@ -49,6 +49,9 @@ const field =
         for Complete Coaching Management
       </h1>
       <p class="text-base text-muted-foreground leading-relaxed max-w-lg">{page.intro}</p>
+      {exam === 'JAPANESE' && (
+        <a href={asset('/jlpt-preparation/')} class="block text-sm font-bold text-primary hover:underline">See the JLPT N5 and N4 practice your students get</a>
+      )}
       <a href={`mailto:${CONTACT_EMAIL}`} class="inline-flex items-center gap-3 text-sm text-foreground">
         <span class="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center ring-4 ring-primary/15">
           <Icon name="lucide:mail" class="w-5 h-5" />

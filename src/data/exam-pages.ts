@@ -81,6 +81,8 @@ export interface ExamPage {
   /** The sections in test order, drawn to scale; two charts where the page covers two tests. */
   testDay: { name?: string; total: string; unit: 'min' | 'task types'; parts: { name: string; size: number; shown?: string; detail: string }[] }[];
   sample: SampleQuestion;
+  /** Further questions to try, under the first. */
+  moreSamples?: SampleQuestion[];
   /** The illustrative score card in the hero. */
   mockup: { tag: string; label: string; value: string; lines: [string, string] };
   taskTypes: TaskType[];
@@ -510,20 +512,21 @@ export const EPS_PAGE: ExamPage = {
  *
  * Test sections, times, scoring and pass marks are from the Japan Foundation
  * and JEES (jlpt.jp/e/guideline/testsections.html and results.html), checked
- * November 2026. Test centres in Nepal are not stated: confirm them first.
+ * November 2026. N4's are the ones the app's mocks and score report use; jlpt.jp was
+ * down for maintenance on 2026-12-31, so check them there when it is back. Test centres in Nepal are not stated: confirm them first.
  */
 export const JLPT_PAGE: ExamPage = {
   slug: '/jlpt-preparation/',
   exam: 'JAPANESE',
   name: 'JLPT N5',
   courseName: 'JLPT N5 Japanese Preparation',
-  title: 'JLPT N5 Preparation in Nepal — Japanese Practice | Prepyo',
+  title: 'JLPT N5 & N4 Preparation in Nepal — Practice | Prepyo',
   metaDescription:
-    'Prepare for JLPT N5 from Nepal: practice for all 14 question types in vocabulary, grammar, reading and listening, with Japanese audio and help in English.',
+    'Prepare for JLPT N5 or N4 from Nepal: vocabulary, grammar, reading and listening practice by question type, full mocks, Japanese audio and help in English.',
   ogImage: '/images/og-jlpt.jpg',
-  updated: '2026-12-27',
+  updated: '2026-12-31',
   eyebrow: 'Japanese for study and work in Japan',
-  h1: 'JLPT N5 preparation, built for learners in Nepal',
+  h1: 'JLPT N5 and N4 preparation, built for learners in Nepal',
   standfirst:
     'All 14 question types in the N5 test, Japanese audio on every listening question, and help in English when a question stops you.',
   primaryCta: { label: 'Start practising free', href: appUrl('/') },
@@ -537,18 +540,22 @@ export const JLPT_PAGE: ExamPage = {
     { label: 'N5 length', value: '90 minutes — 20 vocabulary, 40 grammar and reading, 30 listening' },
     { label: 'N5 score', value: 'Out of 180 — 120 language knowledge and reading, 60 listening' },
     { label: 'N5 pass', value: '80 overall, with at least 38 and 19 in the two parts' },
+    { label: 'N4 score', value: 'Out of 180 — the same two parts as N5' },
+    { label: 'N4 pass', value: '90 overall, with at least 38 and 19 in the two parts' },
   ],
   scoring: [
     'N5 is reported in two parts: language knowledge (vocabulary and grammar) with reading, scored 0–120, and listening, scored 0–60, for 180 in all. Every question is multiple choice and marked against a key.',
     'To pass you need two things: 80 points overall, and at least the sectional pass mark in each part — 38 in language knowledge and reading, 19 in listening. A strong reading score cannot carry a listening score below 19, and missing any section fails the test.',
     'That is why the two halves need practising separately. Vocabulary and grammar build quickly with drills; listening only improves by hearing Japanese at speed, so every listening question on Prepyo plays Japanese audio rather than showing a script.',
+    'N4 is the next level up. It is scored in the same two parts with the same sectional pass marks, but you need 90 overall instead of 80. The test is 25 minutes longer, and it adds one vocabulary task: choosing the sentence that uses a word correctly.',
   ],
   scene: 'jp',
   phone: 'jlpt',
   goal: { value: '80', label: 'Points out of 180 to pass N5, with at least 38 in language and reading and 19 in listening.' },
   testDay: [
     {
-      total: '90 minutes for N5',
+      name: 'N5',
+      total: '90 minutes',
       unit: 'min',
       parts: [
         { name: 'Vocabulary', size: 20, detail: 'Kanji, word meaning and use' },
@@ -556,9 +563,19 @@ export const JLPT_PAGE: ExamPage = {
         { name: 'Listening', size: 30, detail: 'Conversations and quick replies' },
       ],
     },
+    {
+      name: 'N4',
+      total: '115 minutes',
+      unit: 'min',
+      parts: [
+        { name: 'Vocabulary', size: 25, detail: 'More kanji, and using a word correctly' },
+        { name: 'Grammar & reading', size: 55, detail: 'More verb forms, longer texts' },
+        { name: 'Listening', size: 35, detail: 'The same four tasks, longer conversations' },
+      ],
+    },
   ],
   sample: {
-    task: 'Vocabulary: Kanji reading',
+    task: 'N5 vocabulary: Kanji reading',
     lang: 'ja',
     instruction: 'How do you read the underlined word?',
     question: 'あしたは [学校] へ いきません。',
@@ -566,6 +583,35 @@ export const JLPT_PAGE: ExamPage = {
     answer: 1,
     why: '学 is read がく and 校 is read こう. Together the く becomes a small っ: がっこう, “school”. The sentence means “I am not going to school tomorrow.”',
   },
+  moreSamples: [
+    {
+      task: 'N5 grammar: Grammar form',
+      lang: 'ja',
+      instruction: 'Which particle fits the gap?',
+      question: 'としょかん ___ 本を 読みます。',
+      options: ['を', 'で', 'に', 'へ'],
+      answer: 1,
+      why: 'で marks where an action happens. The sentence means “I read books at the library.”',
+    },
+    {
+      task: 'N5 listening: Quick response',
+      lang: 'ja',
+      instruction: 'In the test you hear this line. Which reply fits?',
+      question: '「きょうは あついですね。」',
+      options: ['ええ、ほんとうに。', 'いいえ、けっこうです。', 'はい、どうぞ。'],
+      answer: 0,
+      why: 'Someone says “It’s hot today, isn’t it?”, so you agree: “Yes, it really is.”',
+    },
+    {
+      task: 'N4 grammar: Grammar form',
+      lang: 'ja',
+      instruction: 'Which form fits the gap?',
+      question: 'あしたは テストですから、今日は 勉強 ___ なりません。',
+      options: ['すれば', 'しても', 'しなければ', 'したら'],
+      answer: 2,
+      why: '〜なければ なりません means “must”: “I have a test tomorrow, so I must study today.”',
+    },
+  ],
   taskTypes: [
     { skill: 'reading', name: 'Kanji reading', look: 'mark', blurb: 'Choose how the underlined kanji is read in hiragana.' },
     { skill: 'reading', name: 'Word writing', look: 'mark', blurb: 'Choose how the underlined word, given in hiragana, is written.' },
@@ -619,6 +665,11 @@ export const JLPT_PAGE: ExamPage = {
       question: 'How is JLPT N5 scored, and what is the pass mark?',
       answer:
         'N5 is scored out of 180: 120 for language knowledge (vocabulary and grammar) with reading, and 60 for listening. To pass you need 80 overall and at least 38 and 19 in those two parts.',
+    },
+    {
+      question: 'What is the difference between JLPT N5 and N4?',
+      answer:
+        'N4 is one level harder. It lasts about 115 minutes instead of 90, uses more kanji, grammar and longer texts, and needs 90 out of 180 to pass instead of 80. The sectional pass marks are the same: 38 in language knowledge and reading, and 19 in listening.',
     },
     {
       question: 'Does JLPT have speaking or writing?',

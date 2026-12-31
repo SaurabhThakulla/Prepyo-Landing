@@ -47,7 +47,9 @@ const schema = [
 const cta =
   exam === 'EPS-TOPIK'
     ? { label: 'Start learning Korean free', href: appUrl('/') }
-    : { label: 'Take the free diagnostic', href: appUrl('/diagnostic') };
+    : exam === 'JLPT'
+      ? { label: 'Start practising free', href: appUrl('/') }
+      : { label: 'Take the free diagnostic', href: appUrl('/diagnostic') };
 ---
 
 <Layout
@@ -120,6 +122,7 @@ const cta =
   }
   .article strong { color: hsl(var(--foreground)); font-weight: 600; }
   .article a { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 2px; }
+  .article blockquote { border-left: 3px solid hsl(var(--primary) / 0.4); padding-left: 1em; }
   .article ul, .article ol { padding-left: 1.4em; }
   .article ul { list-style: disc; }
   .article ol { list-style: decimal; }
